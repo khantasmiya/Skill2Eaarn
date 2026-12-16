@@ -41,6 +41,11 @@ export function SavedPage({
 
   return (
     <div className="space-y-6">
+      <div className="px-4 py-2.5 rounded-lg border border-zinc-800/80 bg-[#111115] text-xs text-zinc-400">
+        Fictional demo bookmarks — saved opportunities, INR budgets, and notes
+        are stored locally in your browser.
+      </div>
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div
           className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#111115] border border-zinc-800/80 self-start overflow-x-auto max-w-full"
@@ -51,11 +56,11 @@ export function SavedPage({
             { id: 'all', label: `All Saved (${savedOpportunities.length})` },
             {
               id: 'pending',
-              label: 'Not Applied',
+              label: 'Not Drafted',
             },
             {
               id: 'applied',
-              label: 'Proposal Sent',
+              label: 'Proposal Saved',
             },
           ].map((tab) => {
             const active = statusFilter === tab.id;
@@ -88,11 +93,11 @@ export function SavedPage({
       {savedOpportunities.length === 0 ? (
         <div className="p-12 rounded-xl border border-zinc-800/80 bg-[#111115] text-center">
           <h2 className="font-display text-lg font-semibold text-zinc-100">
-            No saved opportunities yet
+            No saved sample opportunities yet
           </h2>
           <p className="text-sm text-zinc-400 mt-1.5 max-w-md mx-auto">
-            Bookmark illustrative sample briefs in Discover Opportunities to
-            compare budgets and save local notes.
+            Bookmark fictional INR briefs in Discover Opportunities to compare
+            deliverables and store local notes.
           </p>
           <button
             type="button"
@@ -130,14 +135,12 @@ export function SavedPage({
                       <span className="mx-1.5 text-zinc-600" aria-hidden="true">
                         ·
                       </span>
-                      <span className="font-mono tabular-nums">
-                        {opp.durationWeeks} weeks
-                      </span>
+                      <span>{opp.skillLevel}</span>
                       <span className="mx-1.5 text-zinc-600" aria-hidden="true">
                         ·
                       </span>
                       <span className="font-mono text-zinc-200 tabular-nums">
-                        {formatCurrency(opp.budgetUsd)}
+                        {formatCurrency(opp.budgetInr)}
                       </span>
                     </p>
                     <h2 className="font-display text-lg font-semibold text-zinc-100 mt-1">
@@ -159,7 +162,7 @@ export function SavedPage({
                           : 'bg-violet-600 hover:bg-violet-500 text-white'
                       }`}
                     >
-                      {isApplied ? 'Proposal Sent' : 'Quick Apply'}
+                      {isApplied ? 'Proposal Saved' : 'Save Demo Draft'}
                     </button>
 
                     <button
@@ -178,14 +181,14 @@ export function SavedPage({
                     htmlFor={`note-${opp.id}`}
                     className="block text-xs font-medium text-zinc-400 mb-1.5"
                   >
-                    Private Proposal Note
+                    Private Proposal Note (Local Demo Only — Not Submitted)
                   </label>
                   <input
                     id={`note-${opp.id}`}
                     type="text"
                     value={noteValue}
                     onChange={(e) => onUpdateNote(opp.id, e.target.value)}
-                    placeholder="Add a reminder on milestone pricing or relevant portfolio links..."
+                    placeholder="Add a reminder on deliverables, sample links, or timeline..."
                     className="w-full px-3.5 py-2 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-violet-500"
                   />
                 </div>

@@ -25,7 +25,7 @@ import { ProfilePage } from './pages/ProfilePage';
 import { SavedPage } from './pages/SavedPage';
 import { SettingsPage } from './pages/SettingsPage';
 
-const STORAGE_KEY = 'skill2earn_workspace_v3';
+const STORAGE_KEY = 'skill2earn_workspace_v4';
 
 interface PersistedWorkspaceState {
   savedIds: string[];
@@ -42,9 +42,9 @@ const DEFAULT_PERSISTED: PersistedWorkspaceState = {
   savedIds: ['opp-1', 'opp-2'],
   appliedIds: ['opp-4'],
   savedNotes: {
-    'opp-1': 'Highlight Northbridge treasury grid case study in proposal.',
+    'opp-1': 'Highlight KhataFlow GST billing prototype from sample portfolio.',
   },
-  completedLessonIds: ['ts-1', 'ts-2', 'des-1'],
+  completedLessonIds: ['code-1', 'code-2', 'des-1'],
   portfolio: SEED_PORTFOLIO,
   profile: SEED_PROFILE,
   settings: SEED_SETTINGS,
@@ -232,7 +232,7 @@ export default function App() {
     profile: {
       title: 'My Profile',
       action: {
-        label: 'Discover Contracts',
+        label: 'Discover Opportunities',
         onClick: () => handleNavigate('discover'),
       },
     },

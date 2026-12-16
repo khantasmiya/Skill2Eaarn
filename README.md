@@ -1,123 +1,103 @@
 # Skill2Earn 3.0
 
-Skill2Earn 3.0 is a skill-to-opportunity workspace and semantic matching prototype powered by **BharatGen Param 2 Embeddings** (`param2-embedding`) and **cosine similarity**.
+Skill2Earn 3.0 is an India-focused skill-to-opportunity workspace and **SmartMatch** semantic ranking prototype powered exclusively by **BharatGen Param 2 Embeddings** (`param2-embedding`) and **cosine similarity**.
 
-> **Illustrative Demo Data Notice:** All opportunities, engagements, learner profiles, portfolio case studies, skills, and numerical figures preloaded in this workspace (`src/data/seedData.ts`) are illustrative demo fixtures only. The application does not connect to live employers, verified clients, real job boards, payment rails, escrow contracts, or external settlement providers.
+It is designed inclusively across coding, presentation & graphic design, video editing, teaching & mentoring, and fast typing/documentation for beginner, intermediate, and advanced skill levels using INR (`₹`) benchmarks.
+
+> **Fictional Demo Data Disclosure:** All sample clients (e.g., *KhataFlow Ledger*, *PranaGrid Mobility*, *VidyaSetu Coaching*, *KalaCraft Academy*, *Nirmaan Skill Collective*), INR budgets, sprint milestones, learning tracks, portfolio case studies, and contributor profiles (`src/data/seedData.ts`) are fictional demo fixtures stored locally in browser state. There are **no** verified clients, real job postings, live earnings, guaranteed work, payment rails, or escrow contracts connected to this application.
 
 ---
 
-## AI Model & Semantic Matching Architecture
+## Architecture Overview
 
-Skill2Earn 3.0 uses **one AI model only**: BharatGen `param2-embedding`. There are no Gemini, OpenAI, GPT, Claude, Hugging Face, Sentence Transformer, LLM, or external AI reranker calls or fallbacks anywhere in the codebase.
+- **Frontend (React 19 + TypeScript + Tailwind CSS):** 8 responsive dark-mode pages (`Landing`, `Dashboard`, `Discover Opportunities` with SmartMatch, `Learning Studio`, `Portfolio`, `My Profile`, `Saved Opportunities`, and `Settings`) communicating with the backend via `/api/*`.
+- **Backend (Express + Node.js 22 in `server.ts`, `src/server/apiRouter.ts`, `src/server/paramEmbeddings.ts`):** Reads `PARAM_API_KEY` solely from server environment variables (`process.env.PARAM_API_KEY`), validates payloads, invokes BharatGen's embeddings API, and delegates cosine ranking strictly to Python NumPy.
+- **Similarity Engine (`scripts/cosine_similarity.py`, NumPy-Only):** Executes NumPy cosine similarity via `python3 scripts/cosine_similarity.py`. There is **no** JavaScript fallback ranking engine; `similarityEngine: "numpy"` is returned **only** when NumPy runs successfully. If Python or `numpy` is unavailable, `POST /api/match` returns HTTP `503` with `similarityEngine: null` and an explicit error message.
 
-### 1. Official BharatGen Param 2 Endpoint & Request Format
+---
 
-All embedding calls run exclusively on the Node.js/Express backend (`src/server/paramEmbeddings.ts` and `src/server/apiRouter.ts`):
+## AI Model, API Endpoint & Every Model Call
+
+Skill2Earn 3.0 uses **one AI model only**: BharatGen `param2-embedding`. There are zero Gemini, OpenAI, GPT, Claude, Hugging Face, Sentence Transformer, LLM, or external AI reranker imports, calls, or fallbacks anywhere in the project.
+
+### Official Endpoint & Request Contract
 
 - **Endpoint:** `POST https://api-3cf4b59f.bharatgen.com/v1/embeddings`
 - **Model ID:** `param2-embedding`
-- **Request Headers:**
+- **Headers:**
   ```http
   Authorization: Bearer ${PARAM_API_KEY}
   Content-Type: application/json
   ```
-- **Request JSON Body:**
+- **JSON Request Body:**
   ```json
   {
     "model": "param2-embedding",
     "input": "TEXT_TO_EMBED"
   }
   ```
-- **Security & Secret Handling:** `PARAM_API_KEY` is read solely from server-side `process.env.PARAM_API_KEY`. It is never bundled into Vite client code, returned in API responses, or stored in public repository files.
 
-### 2. Backend Endpoints
+### Where Model Calls Occur
 
-- `GET /api/health` — Reports `{ ok: true, paramConfigured: boolean, model: "param2-embedding" }`.
-- `POST /api/embeddings` — Validates `input` (non-empty string, max 4,000 characters), calls BharatGen Param 2, and returns `{ model: "param2-embedding", dimensions, embedding }`. Returns `503` if `PARAM_API_KEY` is missing.
-- `POST /api/match` — Validates `queryText` (max 4,000 characters) and `candidates` (1 to 30 `{ id, text }` items, each up to 4,000 characters). If `PARAM_API_KEY` is unconfigured, returns `{ configured: false, model: "param2-embedding", results: [] }` without synthetic AI scores. When configured, embeds the query and each candidate via `param2-embedding`, then ranks candidates by cosine similarity.
+1. **`POST /api/embeddings` (`src/server/apiRouter.ts` -> `generateParamEmbedding`):**
+   - Validates `input` (non-empty string, max `4,000` characters).
+   - Makes **1** `param2-embedding` call for `input` and returns `{ model: "param2-embedding", dimensions, embedding }`.
+2. **`POST /api/match` (`src/server/apiRouter.ts` -> `generateParamEmbedding`):**
+   - Triggered when the user clicks **Run SmartMatch** in `Discover Opportunities`.
+   - Validates `queryText` (non-empty string, max `4,000` chars) and `candidates` (`1–30` `{ id, text }` items, max `4,000` chars each).
+   - Makes **1** `param2-embedding` call for the user's `queryText` and **1** `param2-embedding` call per uncached candidate opportunity brief (bounded concurrency `4`, 30s timeout per call, in-memory process vector cache up to `200` unique texts).
+   - Ranks vectors exclusively via `scripts/cosine_similarity.py` (`numpy`), returning `{ configured: true, model: "param2-embedding", queryText, embeddingDimension, similarityEngine: "numpy", results }` with raw cosine similarity scores (`-1.0` to `1.0` rounded to 4 decimals) only when NumPy executes successfully. Returns HTTP `503` with `similarityEngine: null` if Python/NumPy is unavailable.
+3. **`GET /api/health`:** Returns `{ ok: true, paramConfigured: boolean, model: "param2-embedding" }` without making an upstream model call.
 
-### 3. Cosine Similarity Matching Method
+### Ranking Method & Score Interpretation
 
-Once `param2-embedding` vectors are returned, `rankWithNumpyOrFallback` (`src/server/paramEmbeddings.ts`) computes cosine similarity:
+Given query vector $\mathbf{q}$ and candidate vector $\mathbf{c}$ returned by `param2-embedding`:
 
-$$\text{cosine\_similarity}(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a} \cdot \mathbf{b}}{\|\mathbf{a}\|_2 \, \|\mathbf{b}\|_2}$$
+$$\text{cosine\_similarity}(\mathbf{q}, \mathbf{c}) = \frac{\mathbf{q} \cdot \mathbf{c}}{\|\mathbf{q}\|_2 \, \|\mathbf{c}\|_2}$$
 
-- **NumPy Engine (`scripts/cosine_similarity.py`):** When `python3` with `numpy` (`requirements.txt`) is installed, Node invokes `scripts/cosine_similarity.py` over stdin/stdout JSON (`similarityEngine: "numpy"`), computing `np.dot(q, c) / (np.linalg.norm(q) * np.linalg.norm(c))`.
-- **IEEE-754 `Float64Array` Fallback (`cosineSimilarity`):** In Node-only runtime containers where `numpy` is not installed, `rankWithNumpyOrFallback` transparently runs the exact deterministic `Float64Array` cosine similarity implementation (`similarityEngine: "float64-cosine"`) and reports the active `similarityEngine` in the `/api/match` response.
-
----
-
-## Application Pages
-
-All 8 workspace views are preserved in a responsive dark UI:
-
-1. **Landing Page** (`src/pages/LandingPage.tsx`) — Workspace overview, architectural metrics, and illustrative demo disclosure.
-2. **Dashboard** (`src/pages/DashboardPage.tsx`) — Active demo engagements, suggested opportunities, and local skill readiness summary.
-3. **Discover Opportunities** (`src/pages/DiscoverPage.tsx`) — Search, filter, inspect sample briefs, and run live **Match to Profile** semantic ranking (`POST /api/match`).
-4. **Learning Studio** (`src/pages/StudioPage.tsx`) — Sample learning tracks with local browser progress tracking.
-5. **Portfolio** (`src/pages/PortfolioPage.tsx`) — Sample case studies and local-only portfolio entries.
-6. **My Profile** (`src/pages/ProfilePage.tsx`) — Editable local profile headline, bio, skills, and availability used as the query text for semantic matching.
-7. **Saved Opportunities** (`src/pages/SavedPage.tsx`) — Bookmarked sample opportunities with status filtering.
-8. **Settings** (`src/pages/SettingsPage.tsx`) — Local display preferences, browser data reset, and server connection status.
+Candidates are sorted strictly in descending order of cosine similarity. Scores reflect geometric alignment between `param2-embedding` vectors and are **never** presented or interpreted as accuracy, confidence, or probability.
 
 ---
 
-## Setup Instructions
+## Known Limitations
+
+- **Python NumPy Requirement:** `requirements.txt` specifies `numpy>=1.26.0` for `scripts/cosine_similarity.py`. Because JavaScript cosine similarity fallbacks are disabled, SmartMatch (`POST /api/match`) requires Python 3 + `numpy` in the runtime environment and returns HTTP `503` (`similarityEngine: null`) when `numpy` is missing.
+- **No External Persistence:** User edits (saved briefs, notes, completed studio lessons, profile, and settings) persist only in browser `localStorage` (`skill2earn_workspace_v4`).
+- **Live Key Required for SmartMatch:** If `PARAM_API_KEY` is unset, `POST /api/match` returns `{ configured: false, similarityEngine: null, results: [] }` with an explicit configuration message and never generates fake AI scores.
+
+---
+
+## Setup & Verification
 
 ### Prerequisites
 
-- **Node.js 20+** (tested on Node 22) and **npm**
-- **Python 3 + NumPy** (optional for `numpy` mode; install via `pip install -r requirements.txt`)
+- **Node.js 20+** (tested on Node v22.24.0) and **npm**
+- **Python 3 + NumPy** (required for SmartMatch ranking: `pip install -r requirements.txt`)
 
-### Installation
+### Setup
 
-1. Install Node.js dependencies:
+1. Install Node dependencies:
    ```bash
    npm install
    ```
-2. *(Optional)* Install Python NumPy for `scripts/cosine_similarity.py`:
+2. Install Python dependencies (required for NumPy cosine similarity):
    ```bash
    pip install -r requirements.txt
    ```
-3. Configure environment variables by copying `.env.example` to `.env` (never commit `.env` or real secrets):
+3. Configure `.env` from `.env.example` (never commit real secrets or expose `PARAM_API_KEY` to `VITE_*` variables):
    ```bash
    cp .env.example .env
    ```
-   Set `PARAM_API_KEY` in `.env` or your runtime secret manager:
    ```env
    APP_URL="http://localhost:3000"
    PARAM_API_KEY="your-bharatgen-param2-api-key"
    ```
 
-### Running & Building
+### Run, Build & Test
 
-- **Development server (Express + Vite on port 3000):**
-  ```bash
-  npm run dev
-  ```
-- **Type-check:**
-  ```bash
-  npm run lint
-  ```
-- **Production build & start:**
-  ```bash
-  npm run build
-  npm start
-  ```
-
-### Running Tests
-
-- **Unit & API integration tests (uses mocked `fetch` for upstream Param 2 requests):**
-  ```bash
-  npx tsx --test src/utils/workspaceLogic.test.ts src/server/paramEmbeddings.test.ts
-  ```
-- **Python syntax check for NumPy scorer:**
-  ```bash
-  python3 -m py_compile scripts/cosine_similarity.py
-  ```
-
----
-
-## Platform Metadata Note
-
-`metadata.json` retains `"majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]` solely as an environment capability descriptor required by the host template. No Gemini SDK (`@google/genai`), `GEMINI_API_KEY`, or Gemini API call exists in the project.
+- **Development server (Express + Vite on port 3000):** `npm run dev`
+- **Type-check:** `npm run lint` (`tsc --noEmit`)
+- **Production build & start:** `npm run build && npm start` (`node server.ts`)
+- **Backend & route tests (Node 22 native):** `node --test src/server/paramEmbeddings.test.ts`
+- **Frontend logic tests:** `npx tsx --test src/utils/workspaceLogic.test.ts`
+- **Python syntax check:** `python3 -m py_compile scripts/cosine_similarity.py`

@@ -13,10 +13,11 @@ interface PortfolioPageProps {
 
 const PORTFOLIO_CATEGORIES: Array<OpportunityCategory | 'All'> = [
   'All',
-  'Frontend',
-  'Product Design',
-  'Smart Contracts',
-  'DevOps',
+  'Coding',
+  'Design & Decks',
+  'Video Editing',
+  'Teaching',
+  'Typing & Docs',
 ];
 
 export function PortfolioPage({
@@ -33,7 +34,7 @@ export function PortfolioPage({
 
   const [title, setTitle] = useState('');
   const [client, setClient] = useState('');
-  const [category, setCategory] = useState<OpportunityCategory>('Frontend');
+  const [category, setCategory] = useState<OpportunityCategory>('Coding');
   const [outcomeMetric, setOutcomeMetric] = useState('');
   const [summary, setSummary] = useState('');
   const [stackInput, setStackInput] = useState('');
@@ -46,8 +47,15 @@ export function PortfolioPage({
 
   const handleCreateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !client.trim() || !outcomeMetric.trim() || !summary.trim()) {
-      setFormError('Please fill in title, client, outcome metric, and summary.');
+    if (
+      !title.trim() ||
+      !client.trim() ||
+      !outcomeMetric.trim() ||
+      !summary.trim()
+    ) {
+      setFormError(
+        'Please fill in project title, sample client, sample outcome note, and summary.'
+      );
       return;
     }
 
@@ -63,7 +71,7 @@ export function PortfolioPage({
       year: '2026',
       outcomeMetric: outcomeMetric.trim(),
       summary: summary.trim(),
-      stack: stack.length > 0 ? stack : ['TypeScript', 'React'],
+      stack: stack.length > 0 ? stack : ['Sample Deliverable'],
     });
 
     setTitle('');
@@ -77,6 +85,11 @@ export function PortfolioPage({
 
   return (
     <div className="space-y-6">
+      <div className="px-4 py-2.5 rounded-lg border border-zinc-800/80 bg-[#111115] text-xs text-zinc-400">
+        Fictional demo portfolio — sample case studies, clients, and outcome
+        notes below are illustrative placeholders stored locally in your browser.
+      </div>
+
       {/* Top Filter & Count Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div
@@ -106,7 +119,7 @@ export function PortfolioPage({
         </div>
 
         <span className="text-xs font-mono text-zinc-400 tabular-nums shrink-0">
-          {visibleItems.length} sample{' '}
+          {visibleItems.length} fictional{' '}
           {visibleItems.length === 1 ? 'case study' : 'case studies'}
         </span>
       </div>
@@ -115,10 +128,10 @@ export function PortfolioPage({
       {visibleItems.length === 0 ? (
         <div className="p-12 rounded-xl border border-zinc-800/80 bg-[#111115] text-center">
           <h2 className="font-display text-lg font-semibold text-zinc-100">
-            No case studies in {filterCategory}
+            No sample case studies in {filterCategory}
           </h2>
           <p className="text-sm text-zinc-400 mt-1.5">
-            Add a sample project deliverable or switch categories to view your
+            Add a fictional project sample or switch categories to view your
             existing entries.
           </p>
           <button
@@ -160,7 +173,7 @@ export function PortfolioPage({
                     {item.title}
                   </h2>
                   <p className="text-xs font-mono text-violet-400 mt-2">
-                    {item.outcomeMetric}
+                    Sample Achievement (Demo): {item.outcomeMetric}
                   </p>
                   <p className="text-sm text-zinc-400 mt-2.5 leading-relaxed line-clamp-3">
                     {item.summary}
@@ -207,7 +220,9 @@ export function PortfolioPage({
             />
 
             <div className="p-4 rounded-lg bg-[#09090B] border border-zinc-800/80">
-              <div className="text-xs text-zinc-500">Measured Outcome</div>
+              <div className="text-xs text-zinc-500">
+                Sample Outcome Note (Fictional Demo)
+              </div>
               <div className="font-mono text-sm font-semibold text-violet-300 mt-1">
                 {selectedItem.outcomeMetric}
               </div>
@@ -215,7 +230,7 @@ export function PortfolioPage({
 
             <div>
               <h3 className="text-sm font-semibold text-zinc-100">
-                Delivery Summary
+                Sample Summary
               </h3>
               <p className="text-sm text-zinc-400 mt-2 leading-relaxed">
                 {selectedItem.summary}
@@ -224,7 +239,7 @@ export function PortfolioPage({
 
             <div>
               <h3 className="text-sm font-semibold text-zinc-100">
-                Technical Stack
+                Tools &amp; Skills
               </h3>
               <p className="text-sm text-zinc-300 mt-1.5">
                 {selectedItem.stack.join(' · ')}
@@ -238,8 +253,8 @@ export function PortfolioPage({
       <SlideOver
         isOpen={isAddModalOpen}
         onClose={onCloseAddModal}
-        title="Add Portfolio Case Study"
-        subtitle="Add a sample deliverable to your local browser portfolio."
+        title="Add Sample Case Study (Demo)"
+        subtitle="Add a fictional sample project to local browser state (no external verification)."
       >
         <form onSubmit={handleCreateSubmit} className="space-y-4">
           <div>
@@ -254,7 +269,7 @@ export function PortfolioPage({
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Real-Time Settlement Audit Portal"
+              placeholder="e.g. Hindi–English Course Reels & Study Deck"
               className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-violet-500"
             />
           </div>
@@ -265,14 +280,14 @@ export function PortfolioPage({
                 htmlFor="port-client"
                 className="block text-xs font-medium text-zinc-300 mb-1.5"
               >
-                Client / Organization
+                Sample Client / Context
               </label>
               <input
                 id="port-client"
                 type="text"
                 value={client}
                 onChange={(e) => setClient(e.target.value)}
-                placeholder="e.g. Kestrel Protocol"
+                placeholder="e.g. VidyaSetu (Sample)"
                 className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-violet-500"
               />
             </div>
@@ -282,7 +297,7 @@ export function PortfolioPage({
                 htmlFor="port-category"
                 className="block text-xs font-medium text-zinc-300 mb-1.5"
               >
-                Discipline
+                Skill Category
               </label>
               <select
                 id="port-category"
@@ -292,10 +307,11 @@ export function PortfolioPage({
                 }
                 className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-violet-500"
               >
-                <option value="Frontend">Frontend</option>
-                <option value="Product Design">Product Design</option>
-                <option value="Smart Contracts">Smart Contracts</option>
-                <option value="DevOps">DevOps</option>
+                <option value="Coding">Coding</option>
+                <option value="Design & Decks">Design &amp; Decks</option>
+                <option value="Video Editing">Video Editing</option>
+                <option value="Teaching">Teaching</option>
+                <option value="Typing & Docs">Typing &amp; Docs</option>
               </select>
             </div>
           </div>
@@ -305,14 +321,14 @@ export function PortfolioPage({
               htmlFor="port-outcome"
               className="block text-xs font-medium text-zinc-300 mb-1.5"
             >
-              Quantified Outcome Metric
+              Sample Outcome Note
             </label>
             <input
               id="port-outcome"
               type="text"
               value={outcomeMetric}
               onChange={(e) => setOutcomeMetric(e.target.value)}
-              placeholder="e.g. Reduced checkout drop-off by 28%"
+              placeholder="e.g. 12 formatted slides & study notes (sample)"
               className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-violet-500"
             />
           </div>
@@ -322,14 +338,14 @@ export function PortfolioPage({
               htmlFor="port-stack"
               className="block text-xs font-medium text-zinc-300 mb-1.5"
             >
-              Tools & Stack (comma-separated)
+              Tools &amp; Skills (comma-separated)
             </label>
             <input
               id="port-stack"
               type="text"
               value={stackInput}
               onChange={(e) => setStackInput(e.target.value)}
-              placeholder="React 19, TypeScript, Tailwind CSS"
+              placeholder="Canva, PowerPoint, Premiere Pro"
               className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-violet-500"
             />
           </div>
@@ -339,14 +355,14 @@ export function PortfolioPage({
               htmlFor="port-summary"
               className="block text-xs font-medium text-zinc-300 mb-1.5"
             >
-              Executive Summary
+              Project Summary
             </label>
             <textarea
               id="port-summary"
               rows={4}
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
-              placeholder="Describe the engineering problem, your architecture decisions, and measurable client result..."
+              placeholder="Describe what you created, tools used, and what was delivered..."
               className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-violet-500"
             />
           </div>
@@ -365,7 +381,7 @@ export function PortfolioPage({
               type="submit"
               className="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium transition-colors"
             >
-              Publish Case Study
+              Save Sample Case Study
             </button>
           </div>
         </form>

@@ -32,7 +32,11 @@ export function SettingsPage({
       return;
     }
     if (!draft.payoutDestination.trim()) {
-      setErrorMsg('Payout destination account cannot be empty.');
+      setErrorMsg('Demo payout destination label cannot be empty.');
+      return;
+    }
+    if (draft.autoWithdrawThreshold < 500) {
+      setErrorMsg('Sample threshold must be at least ₹500.');
       return;
     }
 
@@ -84,7 +88,7 @@ export function SettingsPage({
           <div className="space-y-5">
             <div>
               <h2 className="font-display text-base font-semibold text-zinc-100">
-                Account Identity
+                Account Identity (Local Demo)
               </h2>
               <p className="text-xs text-zinc-400 mt-1">
                 Stored locally in browser state for workspace preview.
@@ -144,17 +148,17 @@ export function SettingsPage({
                 }
                 className="w-full sm:w-80 px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-violet-500"
               >
-                <option value="America/Los_Angeles (UTC-8)">
-                  America/Los_Angeles (UTC-8)
-                </option>
-                <option value="America/New_York (UTC-5)">
-                  America/New_York (UTC-5)
+                <option value="Asia/Kolkata (IST, UTC+5:30)">
+                  Asia/Kolkata (IST, UTC+5:30)
                 </option>
                 <option value="Europe/London (UTC+0)">
                   Europe/London (UTC+0)
                 </option>
-                <option value="Asia/Kolkata (UTC+5:30)">
-                  Asia/Kolkata (UTC+5:30)
+                <option value="America/New_York (UTC-5)">
+                  America/New_York (UTC-5)
+                </option>
+                <option value="America/Los_Angeles (UTC-8)">
+                  America/Los_Angeles (UTC-8)
                 </option>
               </select>
             </div>
@@ -165,11 +169,11 @@ export function SettingsPage({
           <div className="space-y-5">
             <div>
               <h2 className="font-display text-base font-semibold text-zinc-100">
-                Payout Preferences (Demo Only)
+                Payout Preferences (Fictional Demo Only)
               </h2>
               <p className="text-xs text-zinc-400 mt-1">
-                Sample UI preferences stored locally. No live banking, wallet,
-                or escrow transactions are connected.
+                Sample UI preferences stored locally. No live UPI, bank
+                transfers, escrow, or real payouts are connected.
               </p>
             </div>
 
@@ -179,7 +183,7 @@ export function SettingsPage({
                   htmlFor="set-rail"
                   className="block text-xs font-medium text-zinc-300 mb-1.5"
                 >
-                  Settlement Method
+                  Sample Payout Method
                 </label>
                 <select
                   id="set-rail"
@@ -193,9 +197,13 @@ export function SettingsPage({
                   }
                   className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-violet-500"
                 >
-                  <option value="ACH Bank Transfer">ACH Bank Transfer</option>
-                  <option value="USDC Polygon">USDC Polygon</option>
-                  <option value="Wire Transfer">Wire Transfer</option>
+                  <option value="UPI (Demo)">UPI (Demo)</option>
+                  <option value="NEFT / IMPS Bank Transfer (Demo)">
+                    NEFT / IMPS Bank Transfer (Demo)
+                  </option>
+                  <option value="Domestic Rail (Demo)">
+                    Domestic Rail (Demo)
+                  </option>
                 </select>
               </div>
 
@@ -204,18 +212,18 @@ export function SettingsPage({
                   htmlFor="set-threshold"
                   className="block text-xs font-medium text-zinc-300 mb-1.5"
                 >
-                  Auto-Withdraw Threshold (USD)
+                  Sample Threshold (INR ₹)
                 </label>
                 <input
                   id="set-threshold"
                   type="number"
-                  min={100}
-                  step={100}
+                  min={500}
+                  step={500}
                   value={draft.autoWithdrawThreshold}
                   onChange={(e) =>
                     setDraft({
                       ...draft,
-                      autoWithdrawThreshold: Number(e.target.value) || 100,
+                      autoWithdrawThreshold: Number(e.target.value) || 500,
                     })
                   }
                   className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm font-mono tabular-nums text-zinc-100 focus:outline-none focus:border-violet-500"
@@ -228,7 +236,7 @@ export function SettingsPage({
                 htmlFor="set-dest"
                 className="block text-xs font-medium text-zinc-300 mb-1.5"
               >
-                Destination Account / Wallet Label
+                Sample Destination Label
               </label>
               <input
                 id="set-dest"
@@ -247,17 +255,17 @@ export function SettingsPage({
           <div className="space-y-4">
             <div>
               <h2 className="font-display text-base font-semibold text-zinc-100">
-                Notification Preferences
+                Notification Preferences (Local Demo)
               </h2>
               <p className="text-xs text-zinc-400 mt-1">
-                Control email briefings and milestone status updates.
+                Control local preview toggles for briefings and milestones.
               </p>
             </div>
 
             {[
               {
                 key: 'notifyNewMatches' as const,
-                title: 'New semantic match preference (Demo)',
+                title: 'New SmartMatch alert preference (Demo)',
                 desc: 'Local UI toggle for high-similarity demo opportunity alerts.',
               },
               {
@@ -300,11 +308,11 @@ export function SettingsPage({
           <div className="space-y-5">
             <div>
               <h2 className="font-display text-base font-semibold text-zinc-100">
-                Workspace Display & Data
+                Workspace Display &amp; Data
               </h2>
               <p className="text-xs text-zinc-400 mt-1">
                 Adjust table density, public directory visibility, or restore
-                initial demo records.
+                initial fictional demo records.
               </p>
             </div>
 
@@ -376,7 +384,7 @@ export function SettingsPage({
         {savedBanner && (
           <div className="px-3.5 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 inline-flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-            Settings saved successfully.
+            Settings saved locally.
           </div>
         )}
 

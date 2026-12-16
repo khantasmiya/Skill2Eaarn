@@ -1,15 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import type { AddressInfo } from 'node:net';
 import {
-  cosineSimilarity,
   generateParamEmbedding,
   MAX_TEXT_LENGTH,
+  NumpyUnavailableError,
   PARAM_EMBEDDING_MODEL,
   PARAM_EMBEDDINGS_ENDPOINT,
-  rankByCosineSimilarity,
-  rankWithNumpyOrFallback,
+  rankWithNumpy,
+  validateRankingVectors,
 } from './paramEmbeddings.ts';
 import { createApiRouter } from './apiRouter.ts';
 
@@ -67,28 +70,11 @@ test('generateParamEmbedding rejects empty, oversized, or non-200 responses', as
   );
 });
 
-test('cosineSimilarity computes exact similarity scores', () => {
-  assert.equal(Number(cosineSimilarity([1, 0, 0], [1, 0, 0]).toFixed(4)), 1);
-  assert.equal(Number(cosineSimilarity([1, 0, 0], [0, 1, 0]).toFixed(4)), 0);
-  const score = cosineSimilarity([1, 2, 3], [2, 4, 6]);
-  assert.equal(Number(score.toFixed(4)), 1);
-  assert.equal(cosineSimilarity([1, 2], [1, 2, 3]), 0);
-});
-
-test('rankByCosineSimilarity sorts candidates descending and rejects dimension mismatches', () => {
-  const ranked = rankByCosineSimilarity(
-    [1, 0, 0],
-    [
-      { id: 'low', embedding: [0, 1, 0] },
-      { id: 'high', embedding: [0.9, 0.1, 0] },
-    ]
-  );
-  assert.equal(ranked[0].id, 'high');
-  assert.equal(ranked[1].id, 'low');
-
+test('validateRankingVectors rejects empty query vectors and dimension mismatches', () => {
+  assert.throws(() => validateRankingVectors([], []), /cannot be empty/i);
   assert.throws(
     () =>
-      rankByCosineSimilarity([1, 0, 0], [{ id: 'bad', embedding: [1, 0] }]),
+      validateRankingVectors([1, 0, 0], [{ id: 'bad', embedding: [1, 0] }]),
     /dimension mismatch/i
   );
 });
@@ -112,7 +98,7 @@ async function withTestServer(
   }
 }
 
-test('API routes enforce input validation, unconfigured handling, and Param 2 matching', async () => {
+test('API routes enforce input validation, unconfigured handling, NumPy 503 error, and Param 2 matching', async () => {
   const mockFetch = (async (_url: string | URL | Request, init?: RequestInit) => {
     const parsed = JSON.parse(String(init?.body ?? '{}')) as { input: string };
     const embedding = parsed.input.includes('TypeScript')
@@ -152,15 +138,57 @@ test('API routes enforce input validation, unconfigured handling, and Param 2 ma
     assert.equal(matchRes.status, 200);
     const matchJson = (await matchRes.json()) as {
       configured: boolean;
+      similarityEngine: null;
       results: unknown[];
     };
     assert.equal(matchJson.configured, false);
+    assert.equal(matchJson.similarityEngine, null);
     assert.deepEqual(matchJson.results, []);
   });
 
-  // Configured key + validation + matching behavior
+  // NumPy unavailable returns HTTP 503 with similarityEngine: null (no JS fallback)
   await withTestServer(
-    { getApiKey: () => 'test-secret-key', fetchImpl: mockFetch },
+    {
+      getApiKey: () => 'test-secret-key',
+      fetchImpl: mockFetch,
+      rankImpl: async () => {
+        throw new NumpyUnavailableError(
+          'NumPy cosine similarity engine is unavailable in this runtime.'
+        );
+      },
+    },
+    async (baseUrl) => {
+      const matchRes = await fetch(`${baseUrl}/api/match`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          queryText: 'TypeScript Engineer',
+          candidates: [{ id: 'opp-ts', text: 'TypeScript Dashboard' }],
+        }),
+      });
+      assert.equal(matchRes.status, 503);
+      const errBody = (await matchRes.json()) as {
+        error: string;
+        similarityEngine: null;
+      };
+      assert.match(errBody.error, /NumPy/i);
+      assert.equal(errBody.similarityEngine, null);
+    }
+  );
+
+  // Configured key + validation + NumPy matching behavior
+  await withTestServer(
+    {
+      getApiKey: () => 'test-secret-key',
+      fetchImpl: mockFetch,
+      rankImpl: async (_query, candidates) => ({
+        similarityEngine: 'numpy',
+        results: [
+          { id: candidates[1].id, similarity: 1, matchPercent: 100 },
+          { id: candidates[0].id, similarity: 0, matchPercent: 0 },
+        ],
+      }),
+    },
     async (baseUrl) => {
       const badJsonRes = await fetch(`${baseUrl}/api/match`, {
         method: 'POST',
@@ -191,10 +219,16 @@ test('API routes enforce input validation, unconfigured handling, and Param 2 ma
       const body = (await matchRes.json()) as {
         configured: boolean;
         model: string;
+        queryText: string;
+        embeddingDimension: number;
+        similarityEngine: string;
         results: Array<{ id: string; matchPercent: number }>;
       };
       assert.equal(body.configured, true);
       assert.equal(body.model, 'param2-embedding');
+      assert.equal(body.queryText, 'TypeScript Engineer');
+      assert.equal(body.embeddingDimension, 3);
+      assert.equal(body.similarityEngine, 'numpy');
       assert.equal(body.results[0].id, 'opp-ts');
       assert.equal(body.results[0].matchPercent, 100);
       assert.equal(body.results[1].id, 'opp-design');
@@ -203,23 +237,53 @@ test('API routes enforce input validation, unconfigured handling, and Param 2 ma
   );
 });
 
-test('rankWithNumpyOrFallback handles large high-dimensional vectors cleanly without EPIPE crash', async () => {
-  const dim = 4096;
-  const query = Array.from({ length: dim }, (_, i) => (i === 0 ? 1 : 0.01));
-  const candidates = Array.from({ length: 6 }, (_, idx) => ({
-    id: `cand-${idx}`,
-    embedding: Array.from({ length: dim }, (_, i) =>
-      i === 0 ? (idx === 3 ? 1 : 0.1) : 0.01
-    ),
-  }));
+test('rankWithNumpy pipes 4096-dim vectors to Python script cleanly and throws NumpyUnavailableError when numpy is missing', async () => {
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 's2e-numpy-test-'));
+  const stubSuccessScript = path.join(tempDir, 'stub_rank.py');
+  const stubMissingNumpyScript = path.join(tempDir, 'missing_numpy.py');
 
-  const { results, similarityEngine } = await rankWithNumpyOrFallback(
-    query,
-    candidates
-  );
-  assert.ok(
-    similarityEngine === 'numpy' || similarityEngine === 'float64-cosine'
-  );
-  assert.equal(results.length, 6);
-  assert.equal(results[0].id, 'cand-3');
+  try {
+    await fs.writeFile(
+      stubSuccessScript,
+      [
+        'import json, sys',
+        'payload = json.loads(sys.stdin.read())',
+        'out = [{"id": c["id"], "similarity": 0.9 if c["id"] == "cand-3" else 0.1, "matchPercent": 90 if c["id"] == "cand-3" else 10} for c in payload["candidates"]]',
+        'out.sort(key=lambda r: r["similarity"], reverse=True)',
+        'print(json.dumps(out))',
+      ].join('\n'),
+      'utf8'
+    );
+
+    await fs.writeFile(
+      stubMissingNumpyScript,
+      'import nonexistent_numpy_module_xyz\n',
+      'utf8'
+    );
+
+    const dim = 4096;
+    const query = Array.from({ length: dim }, (_, i) => (i === 0 ? 1 : 0.01));
+    const candidates = Array.from({ length: 6 }, (_, idx) => ({
+      id: `cand-${idx}`,
+      embedding: Array.from({ length: dim }, (_, i) =>
+        i === 0 ? (idx === 3 ? 1 : 0.1) : 0.01
+      ),
+    }));
+
+    const { results, similarityEngine } = await rankWithNumpy(
+      query,
+      candidates,
+      stubSuccessScript
+    );
+    assert.equal(similarityEngine, 'numpy');
+    assert.equal(results.length, 6);
+    assert.equal(results[0].id, 'cand-3');
+
+    await assert.rejects(
+      () => rankWithNumpy(query, candidates, stubMissingNumpyScript),
+      (err: unknown) => err instanceof NumpyUnavailableError
+    );
+  } finally {
+    await fs.rm(tempDir, { recursive: true, force: true });
+  }
 });

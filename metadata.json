@@ -2,5 +2,5 @@
   "name": "Skill2Earn 3.0",
   "description": "Skill-to-opportunity workspace using BharatGen Param 2 embeddings and cosine similarity over illustrative demo data.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }

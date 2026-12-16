@@ -9,10 +9,13 @@ export type PageId =
   | 'settings';
 
 export type OpportunityCategory =
-  | 'Frontend'
-  | 'Product Design'
-  | 'Smart Contracts'
-  | 'DevOps';
+  | 'Coding'
+  | 'Design & Decks'
+  | 'Video Editing'
+  | 'Teaching'
+  | 'Typing & Docs';
+
+export type SkillLevel = 'Beginner' | 'Intermediate' | 'Advanced';
 
 export type SortOption = 'highest' | 'newest' | 'shortest';
 
@@ -21,7 +24,8 @@ export interface Opportunity {
   title: string;
   client: string;
   category: OpportunityCategory;
-  budgetUsd: number;
+  skillLevel: SkillLevel;
+  budgetInr: number;
   durationWeeks: number;
   location: string;
   postedDaysAgo: number;
@@ -37,7 +41,7 @@ export interface EngagementMilestone {
   client: string;
   milestoneName: string;
   dueDate: string;
-  payoutUsd: number;
+  budgetInr: number;
   status: 'In Review' | 'Active' | 'Scheduled' | 'Demo Complete';
 }
 
@@ -76,8 +80,8 @@ export interface UserProfile {
   handle: string;
   role: string;
   location: string;
-  hourlyRateUsd: number;
-  availability: 'Open to Sprints' | 'Booked Until Jan' | 'Advisory Only';
+  hourlyRateInr: number;
+  availability: 'Open to Sprints' | 'Available Weekends' | 'Part-Time Only';
   bio: string;
   avatarUrl: string;
   skills: string[];
@@ -100,7 +104,10 @@ export interface WorkspaceSettings {
   fullName: string;
   email: string;
   timezone: string;
-  payoutMethod: 'ACH Bank Transfer' | 'USDC Polygon' | 'Wire Transfer';
+  payoutMethod:
+    | 'UPI (Demo)'
+    | 'NEFT / IMPS Bank Transfer (Demo)'
+    | 'Domestic Rail (Demo)';
   payoutDestination: string;
   autoWithdrawThreshold: number;
   notifyNewMatches: boolean;

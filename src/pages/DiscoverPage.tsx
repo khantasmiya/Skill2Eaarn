@@ -2,12 +2,15 @@ import React, { useMemo, useState } from 'react';
 import {
   Bookmark,
   CheckCircle2,
+  Loader2,
   Search,
   SlidersHorizontal,
+  Sparkles,
 } from 'lucide-react';
 import {
   Opportunity,
   OpportunityCategory,
+  SkillLevel,
   SortOption,
   UserProfile,
 } from '../types/app';
@@ -28,11 +31,28 @@ interface DiscoverPageProps {
 
 const CATEGORIES: Array<OpportunityCategory | 'All'> = [
   'All',
-  'Frontend',
-  'Product Design',
-  'Smart Contracts',
-  'DevOps',
+  'Coding',
+  'Design & Decks',
+  'Video Editing',
+  'Teaching',
+  'Typing & Docs',
 ];
+
+const SKILL_LEVELS: Array<SkillLevel | 'All'> = [
+  'All',
+  'Beginner',
+  'Intermediate',
+  'Advanced',
+];
+
+const MAX_QUERY_LENGTH = 4000;
+
+interface SmartMatchMeta {
+  queryText: string;
+  model: string;
+  embeddingDimension: number;
+  similarityEngine: string;
+}
 
 export function DiscoverPage({
   opportunities,
@@ -42,50 +62,82 @@ export function DiscoverPage({
   onApply,
   profile,
 }: DiscoverPageProps) {
+  const defaultProfileQuery = useMemo(
+    () =>
+      `${profile.role}. Skills: ${profile.skills.join(', ')}. ${profile.bio}`,
+    [profile]
+  );
+
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<
     OpportunityCategory | 'All'
   >('All');
+  const [selectedLevel, setSelectedLevel] = useState<SkillLevel | 'All'>('All');
   const [sortBy, setSortBy] = useState<SortOption>('highest');
   const [activeOpp, setActiveOpp] = useState<Opportunity | null>(null);
   const [proposalNote, setProposalNote] = useState('');
   const [proposalError, setProposalError] = useState('');
 
-  // Semantic matching state via BharatGen Param 2 API (/api/match)
+  // SmartMatch state via BharatGen Param 2 API (/api/match)
+  const [smartMatchQuery, setSmartMatchQuery] = useState(defaultProfileQuery);
   const [matchScores, setMatchScores] = useState<Record<string, number>>({});
+  const [matchRanks, setMatchRanks] = useState<Record<string, number>>({});
+  const [smartMatchMeta, setSmartMatchMeta] = useState<SmartMatchMeta | null>(
+    null
+  );
   const [isMatching, setIsMatching] = useState(false);
-  const [matchBanner, setMatchBanner] = useState<string | null>(null);
+  const [matchError, setMatchError] = useState<string | null>(null);
 
   const visibleOpportunities = useMemo(() => {
     const base = filterAndSortOpportunities(
       opportunities,
       searchQuery,
       selectedCategory,
-      sortBy
+      sortBy,
+      selectedLevel
     );
     if (Object.keys(matchScores).length === 0) {
       return base;
     }
     return [...base].sort(
-      (a, b) => (matchScores[b.id] ?? -1) - (matchScores[a.id] ?? -1)
+      (a, b) => (matchScores[b.id] ?? -2) - (matchScores[a.id] ?? -2)
     );
-  }, [opportunities, searchQuery, selectedCategory, sortBy, matchScores]);
+  }, [
+    opportunities,
+    searchQuery,
+    selectedCategory,
+    selectedLevel,
+    sortBy,
+    matchScores,
+  ]);
 
-  const handleSemanticMatch = async () => {
+  const handleRunSmartMatch = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const trimmed = smartMatchQuery.trim();
+    if (!trimmed) {
+      setMatchError(
+        'Enter your skills, role, or interests before running SmartMatch.'
+      );
+      return;
+    }
+    if (trimmed.length > MAX_QUERY_LENGTH) {
+      setMatchError(
+        `SmartMatch query cannot exceed ${MAX_QUERY_LENGTH} characters.`
+      );
+      return;
+    }
+
     setIsMatching(true);
-    setMatchBanner(null);
+    setMatchError(null);
     try {
-      const profileSummary = `${profile.role}. Skills: ${profile.skills.join(
-        ', '
-      )}. ${profile.bio}`;
       const response = await fetch('/api/match', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          queryText: profileSummary,
+          queryText: trimmed,
           candidates: opportunities.map((opp) => ({
             id: opp.id,
-            text: `${opp.title}. ${opp.category}. ${opp.summary} Skills: ${opp.requiredSkills.join(
+            text: `${opp.title}. Category: ${opp.category}. Level: ${opp.skillLevel}. ${opp.summary} Skills: ${opp.requiredSkills.join(
               ', '
             )}`,
           })),
@@ -93,33 +145,65 @@ export function DiscoverPage({
       });
       const data = await response.json();
       if (!response.ok) {
-        setMatchBanner(
-          data.error || 'Semantic matching request could not be completed.'
+        setMatchScores({});
+        setMatchRanks({});
+        setSmartMatchMeta(null);
+        setMatchError(
+          data.error || 'SmartMatch request could not be completed.'
         );
         return;
       }
       if (!data.configured) {
-        setMatchBanner(
+        setMatchScores({});
+        setMatchRanks({});
+        setSmartMatchMeta(null);
+        setMatchError(
           data.message ||
-            'Configure PARAM_API_KEY in server secrets to score opportunities with BharatGen Param 2 embeddings.'
+            'Configure PARAM_API_KEY in server secrets to run BharatGen Param 2 SmartMatch.'
         );
         return;
       }
-      const nextScores: Record<string, number> = {};
-      for (const item of data.results || []) {
-        nextScores[item.id] = item.matchPercent;
+      if (data.similarityEngine !== 'numpy') {
+        setMatchScores({});
+        setMatchRanks({});
+        setSmartMatchMeta(null);
+        setMatchError(
+          'NumPy cosine similarity engine did not execute. No alternative ranking engine is used.'
+        );
+        return;
       }
-      setMatchScores(nextScores);
-      setMatchBanner(
-        'Opportunities ranked using BharatGen Param 2 cosine similarity against your profile.'
+
+      const nextScores: Record<string, number> = {};
+      const nextRanks: Record<string, number> = {};
+      (data.results || []).forEach(
+        (item: { id: string; similarity: number }, index: number) => {
+          nextScores[item.id] = item.similarity;
+          nextRanks[item.id] = index + 1;
+        }
       );
+
+      setMatchScores(nextScores);
+      setMatchRanks(nextRanks);
+      setSmartMatchMeta({
+        queryText: data.queryText || trimmed,
+        model: data.model || 'param2-embedding',
+        embeddingDimension: Number(data.embeddingDimension) || 0,
+        similarityEngine: 'numpy',
+      });
     } catch {
-      setMatchBanner(
-        'Unable to reach semantic matching endpoint. Keyword filtering remains active.'
+      setMatchError(
+        'Unable to reach the /api/match endpoint. Keyword filtering remains active.'
       );
     } finally {
       setIsMatching(false);
     }
+  };
+
+  const handleClearSmartMatch = () => {
+    setMatchScores({});
+    setMatchRanks({});
+    setSmartMatchMeta(null);
+    setMatchError(null);
   };
 
   const handleOpenDetail = (opp: Opportunity) => {
@@ -133,7 +217,7 @@ export function DiscoverPage({
     if (!activeOpp) return;
     if (proposalNote.trim().length < 20) {
       setProposalError(
-        'Include at least 20 characters outlining your approach and milestone plan.'
+        'Include at least 20 characters outlining your approach and sample timeline.'
       );
       return;
     }
@@ -145,11 +229,117 @@ export function DiscoverPage({
   return (
     <div className="space-y-6">
       <div className="px-4 py-2.5 rounded-lg border border-zinc-800/80 bg-[#111115] text-xs text-zinc-400">
-        Illustrative demo data — sample opportunity briefs below are for UI
-        preview and BharatGen Param 2 cosine-similarity matching only.
+        Fictional demo data — sample Indian clients, INR budgets, and project
+        briefs below are illustrative placeholders for UI preview and BharatGen
+        Param 2 cosine-similarity matching only.
       </div>
 
-      {/* Search, Filter Tabs & Sort Bar */}
+      {/* SmartMatch Panel (BharatGen Param 2 + Cosine Similarity) */}
+      <section
+        aria-label="SmartMatch semantic ranking"
+        className="p-4 sm:p-5 rounded-xl border border-zinc-800/80 bg-[#111115] space-y-4"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-base font-semibold text-zinc-100 flex items-center gap-2">
+              <Sparkles
+                className="w-4 h-4 text-violet-400 shrink-0"
+                aria-hidden="true"
+              />
+              <span>SmartMatch · BharatGen Param 2 Semantic Ranking</span>
+            </h2>
+            <p className="text-xs text-zinc-400 mt-1">
+              Generates live embeddings via{' '}
+              <code className="font-mono text-zinc-300">param2-embedding</code>{' '}
+              and ranks opportunities strictly by NumPy cosine similarity.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setSmartMatchQuery(defaultProfileQuery);
+                setMatchError(null);
+              }}
+              className="px-3 py-1.5 rounded-lg border border-zinc-800 hover:border-zinc-700 text-xs font-medium text-zinc-300 hover:text-zinc-100 whitespace-nowrap"
+            >
+              Use My Profile
+            </button>
+            {smartMatchMeta && (
+              <button
+                type="button"
+                onClick={handleClearSmartMatch}
+                className="px-3 py-1.5 rounded-lg border border-zinc-800 hover:border-zinc-700 text-xs font-medium text-zinc-400 hover:text-zinc-100 whitespace-nowrap"
+              >
+                Clear Ranking
+              </button>
+            )}
+          </div>
+        </div>
+
+        <form
+          onSubmit={handleRunSmartMatch}
+          className="flex flex-col md:flex-row gap-3"
+        >
+          <label htmlFor="smartmatch-query" className="sr-only">
+            SmartMatch skill query
+          </label>
+          <input
+            id="smartmatch-query"
+            type="text"
+            value={smartMatchQuery}
+            onChange={(e) => {
+              setSmartMatchQuery(e.target.value);
+              if (matchError) setMatchError(null);
+            }}
+            placeholder="Describe your skills (e.g. Canva pitch decks, Hindi video subtitles, React dashboards, typing)..."
+            className="flex-1 px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-violet-500"
+          />
+          <button
+            type="submit"
+            disabled={isMatching}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
+          >
+            {isMatching && (
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            )}
+            <span>
+              {isMatching ? 'Embedding with Param 2...' : 'Run SmartMatch'}
+            </span>
+          </button>
+        </form>
+
+        {matchError && (
+          <div
+            role="alert"
+            className="px-4 py-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-xs text-rose-300"
+          >
+            {matchError}
+          </div>
+        )}
+
+        {smartMatchMeta && (
+          <div className="p-4 rounded-lg border border-violet-500/30 bg-[#09090B] space-y-2 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-medium text-violet-300">
+                SmartMatch Active · Cosine similarity measures vector alignment
+                (not accuracy or probability)
+              </span>
+              <span className="font-mono text-zinc-400">
+                Model: {smartMatchMeta.model} · Dim:{' '}
+                {smartMatchMeta.embeddingDimension} · Engine:{' '}
+                {smartMatchMeta.similarityEngine}
+              </span>
+            </div>
+            <p className="text-zinc-400 leading-relaxed">
+              <span className="text-zinc-200 font-medium">Embedded query: </span>
+              {smartMatchMeta.queryText}
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* Search, Filter Tabs, Skill Level & Sort Bar */}
       <div className="p-4 sm:p-5 rounded-xl border border-zinc-800/80 bg-[#111115] space-y-4">
         <div className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
@@ -165,12 +355,32 @@ export function DiscoverPage({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by title, client, or skill (e.g. TypeScript, Treasury)..."
+              placeholder="Filter by keyword (e.g. GST, Canva, Video, Typing, Python)..."
               className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-violet-500"
             />
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div>
+              <label htmlFor="discover-level" className="sr-only">
+                Filter by skill level
+              </label>
+              <select
+                id="discover-level"
+                value={selectedLevel}
+                onChange={(e) =>
+                  setSelectedLevel(e.target.value as SkillLevel | 'All')
+                }
+                className="px-3 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-violet-500"
+              >
+                {SKILL_LEVELS.map((lvl) => (
+                  <option key={lvl} value={lvl}>
+                    {lvl === 'All' ? 'All Levels' : lvl}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div className="flex items-center gap-2">
               <SlidersHorizontal
                 className="w-4 h-4 text-zinc-500 shrink-0"
@@ -185,20 +395,11 @@ export function DiscoverPage({
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
                 className="px-3 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-violet-500"
               >
-                <option value="highest">Highest Budget</option>
+                <option value="highest">Highest INR Budget</option>
                 <option value="newest">Newest First</option>
-                <option value="shortest">Shortest Sprint</option>
+                <option value="shortest">Shortest Duration</option>
               </select>
             </div>
-
-            <button
-              type="button"
-              onClick={handleSemanticMatch}
-              disabled={isMatching}
-              className="px-3.5 py-2.5 rounded-lg border border-violet-500/40 bg-violet-600/15 hover:bg-violet-600/25 text-violet-200 text-sm font-medium transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
-            >
-              {isMatching ? 'Matching...' : 'Match to Profile'}
-            </button>
           </div>
         </div>
 
@@ -231,32 +432,28 @@ export function DiscoverPage({
           </div>
 
           <span className="text-xs text-zinc-400 font-mono tabular-nums">
-            {visibleOpportunities.length} sample{' '}
+            {visibleOpportunities.length} fictional{' '}
             {visibleOpportunities.length === 1 ? 'listing' : 'listings'}
           </span>
         </div>
-
-        {matchBanner && (
-          <div className="px-4 py-2.5 rounded-lg border border-zinc-800 bg-[#09090B] text-xs text-zinc-300">
-            {matchBanner}
-          </div>
-        )}
       </div>
 
       {/* Results List */}
       {visibleOpportunities.length === 0 ? (
         <div className="p-12 rounded-xl border border-zinc-800/80 bg-[#111115] text-center">
           <h2 className="font-display text-lg font-semibold text-zinc-100">
-            No matching opportunities
+            No matching sample opportunities
           </h2>
           <p className="text-sm text-zinc-400 mt-1.5">
-            Try clearing your search terms or switching back to all categories.
+            Try clearing your keyword search or resetting category and level
+            filters.
           </p>
           <button
             type="button"
             onClick={() => {
               setSearchQuery('');
               setSelectedCategory('All');
+              setSelectedLevel('All');
             }}
             className="mt-5 px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium transition-colors"
           >
@@ -268,7 +465,8 @@ export function DiscoverPage({
           {visibleOpportunities.map((opp) => {
             const isSaved = savedIds.includes(opp.id);
             const isApplied = appliedIds.includes(opp.id);
-            const matchPct = matchScores[opp.id];
+            const similarity = matchScores[opp.id];
+            const rank = matchRanks[opp.id];
 
             return (
               <article
@@ -284,6 +482,10 @@ export function DiscoverPage({
                           ·
                         </span>
                         <span>{opp.category}</span>
+                        <span className="mx-1.5 text-zinc-600" aria-hidden="true">
+                          ·
+                        </span>
+                        <span>{opp.skillLevel}</span>
                         <span className="mx-1.5 text-zinc-600" aria-hidden="true">
                           ·
                         </span>
@@ -324,16 +526,16 @@ export function DiscoverPage({
                 </div>
 
                 <div className="mt-5 pt-4 border-t border-zinc-800/80 flex items-center justify-between gap-3">
-                  <div className="flex items-baseline gap-3">
+                  <div className="flex flex-wrap items-baseline gap-3">
                     <span className="font-mono text-base font-semibold text-zinc-100 tabular-nums">
-                      {formatCurrency(opp.budgetUsd)}
+                      {formatCurrency(opp.budgetInr)}
                     </span>
                     <span className="text-xs text-zinc-400 font-mono tabular-nums">
-                      {opp.durationWeeks}w sprint
+                      {opp.durationWeeks}w demo
                     </span>
-                    {typeof matchPct === 'number' && (
+                    {typeof similarity === 'number' && (
                       <span className="text-xs font-mono text-violet-400 tabular-nums">
-                        {matchPct}% match
+                        #{rank} · Cosine: {similarity.toFixed(4)}
                       </span>
                     )}
                   </div>
@@ -347,7 +549,7 @@ export function DiscoverPage({
                         : 'bg-violet-600 hover:bg-violet-500 text-white'
                     }`}
                   >
-                    {isApplied ? 'Proposal Sent' : 'View Brief'}
+                    {isApplied ? 'Proposal Saved' : 'View Brief'}
                   </button>
                 </div>
               </article>
@@ -356,7 +558,7 @@ export function DiscoverPage({
         </div>
       )}
 
-      {/* Opportunity Detail & Application Drawer */}
+      {/* Opportunity Detail & Proposal Drawer */}
       <SlideOver
         isOpen={Boolean(activeOpp)}
         onClose={() => setActiveOpp(null)}
@@ -364,18 +566,30 @@ export function DiscoverPage({
         subtitle={
           activeOpp
             ? `${activeOpp.client} · ${activeOpp.category} · ${formatCurrency(
-                activeOpp.budgetUsd
+                activeOpp.budgetInr
               )}`
             : undefined
         }
       >
         {activeOpp && (
           <div className="space-y-6">
+            <div className="px-3.5 py-2 rounded-lg border border-zinc-800/80 bg-[#09090B] text-xs text-zinc-400">
+              Fictional demo listing — client name, INR budget, and draft
+              proposal below are illustrative placeholders only (no verified
+              client, escrow, or live application).
+            </div>
+
             <div className="grid grid-cols-3 gap-3 p-4 rounded-lg bg-[#09090B] border border-zinc-800/80">
               <div>
-                <div className="text-xs text-zinc-500">Fixed Budget</div>
+                <div className="text-xs text-zinc-500">Sample INR Budget</div>
                 <div className="font-mono text-sm font-semibold text-zinc-100 mt-1 tabular-nums">
-                  {formatCurrency(activeOpp.budgetUsd)}
+                  {formatCurrency(activeOpp.budgetInr)}
+                </div>
+              </div>
+              <div>
+                <div className="text-xs text-zinc-500">Skill Level</div>
+                <div className="font-mono text-sm font-semibold text-zinc-100 mt-1">
+                  {activeOpp.skillLevel}
                 </div>
               </div>
               <div>
@@ -384,17 +598,11 @@ export function DiscoverPage({
                   {activeOpp.durationWeeks} weeks
                 </div>
               </div>
-              <div>
-                <div className="text-xs text-zinc-500">Applicants</div>
-                <div className="font-mono text-sm font-semibold text-zinc-100 mt-1 tabular-nums">
-                  {activeOpp.applicantCount}
-                </div>
-              </div>
             </div>
 
             <div>
               <h3 className="text-sm font-semibold text-zinc-100">
-                Project Scope
+                Fictional Project Scope
               </h3>
               <p className="text-sm text-zinc-400 mt-2 leading-relaxed">
                 {activeOpp.summary}
@@ -403,7 +611,7 @@ export function DiscoverPage({
 
             <div>
               <h3 className="text-sm font-semibold text-zinc-100">
-                Required Deliverables
+                Sample Deliverables
               </h3>
               <ul className="mt-2.5 space-y-2 text-sm text-zinc-300">
                 {activeOpp.deliverables.map((del) => (
@@ -427,8 +635,8 @@ export function DiscoverPage({
                       Demo proposal saved for {activeOpp.client}
                     </div>
                     <p className="text-xs text-zinc-400 mt-1">
-                      Saved locally in browser state for UI preview. No external
-                      application or transaction is submitted.
+                      Saved locally in browser state for UI preview. No real
+                      application, payment, or work contract is submitted.
                     </p>
                   </div>
                 </div>
@@ -438,7 +646,7 @@ export function DiscoverPage({
                     htmlFor="proposal-note"
                     className="block text-sm font-semibold text-zinc-100"
                   >
-                    Submit Sprint Proposal
+                    Save Demo Proposal Draft
                   </label>
                   <textarea
                     id="proposal-note"
@@ -448,7 +656,7 @@ export function DiscoverPage({
                       setProposalNote(e.target.value);
                       if (proposalError) setProposalError('');
                     }}
-                    placeholder="Outline your implementation plan, relevant portfolio work, and weekly milestone cadence..."
+                    placeholder="Outline how you would approach this deliverable, tools used, and your estimated timeline..."
                     className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-violet-500"
                   />
                   {proposalError && (
@@ -468,7 +676,7 @@ export function DiscoverPage({
                       type="submit"
                       className="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium transition-colors"
                     >
-                      Send Proposal
+                      Save Demo Proposal
                     </button>
                   </div>
                 </form>

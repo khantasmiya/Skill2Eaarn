@@ -44,8 +44,8 @@ export function DashboardPage({
     completedLessonIds
   );
 
-  const paidOrActiveTotal = engagements.reduce(
-    (sum, item) => sum + item.payoutUsd,
+  const sampleBudgetTotal = engagements.reduce(
+    (sum, item) => sum + item.budgetInr,
     0
   );
   const activeCount = engagements.filter(
@@ -67,7 +67,7 @@ export function DashboardPage({
       return (
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-violet-400">
           <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-          In Review
+          In Review (Demo)
         </span>
       );
     }
@@ -75,39 +75,52 @@ export function DashboardPage({
       return (
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400">
           <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-          Active
+          Active (Demo)
         </span>
       );
     }
-    return <span className="text-xs font-medium text-zinc-400">Scheduled</span>;
+    return (
+      <span className="text-xs font-medium text-zinc-400">
+        Scheduled (Demo)
+      </span>
+    );
   };
 
   return (
     <div className="space-y-8">
       <div className="px-4 py-2.5 rounded-lg border border-zinc-800/80 bg-[#111115] text-xs text-zinc-400">
-        Illustrative demo data — sample sprint budgets, milestones, and client
-        names are for UI demonstration only.
+        Fictional demo data — sample INR sprint budgets, milestones, and
+        organisations shown below are illustrative placeholders only (no live
+        earnings, verified clients, or escrow).
       </div>
 
       {/* 4-Column KPI Summary Strip */}
       <section aria-label="Workspace summary metrics">
         <div className="grid grid-cols-2 lg:grid-cols-4 border border-zinc-800/80 rounded-xl bg-[#111115] divide-y lg:divide-y-0 lg:divide-x divide-zinc-800/80">
           <div className="p-5">
-            <div className="text-xs text-zinc-400">Sample Milestone Budgets</div>
-            <div className="font-mono text-2xl font-semibold text-zinc-100 mt-1.5 tabular-nums">
-              {formatCurrency(paidOrActiveTotal)}
+            <div className="text-xs text-zinc-400">
+              Fictional Sample Earnings / Budgets
             </div>
-            <div className="text-xs text-zinc-500 mt-1">4 demo milestones</div>
+            <div className="font-mono text-2xl font-semibold text-zinc-100 mt-1.5 tabular-nums">
+              {formatCurrency(sampleBudgetTotal)}
+            </div>
+            <div className="text-xs text-zinc-500 mt-1">
+              4 fictional INR samples (no live earnings)
+            </div>
           </div>
           <div className="p-5">
-            <div className="text-xs text-zinc-400">Active Deliverables</div>
+            <div className="text-xs text-zinc-400">
+              Sample Engagements (Demo)
+            </div>
             <div className="font-mono text-2xl font-semibold text-zinc-100 mt-1.5 tabular-nums">
               {activeCount}
             </div>
-            <div className="text-xs text-zinc-500 mt-1">In progress or review</div>
+            <div className="text-xs text-zinc-500 mt-1">
+              Local milestone preview only
+            </div>
           </div>
           <div className="p-5">
-            <div className="text-xs text-zinc-400">Studio Readiness</div>
+            <div className="text-xs text-zinc-400">Studio Progress</div>
             <div className="font-mono text-2xl font-semibold text-zinc-100 mt-1.5 tabular-nums">
               {studioProgress.percentage}%
             </div>
@@ -120,7 +133,7 @@ export function DashboardPage({
             <div className="font-mono text-2xl font-semibold text-zinc-100 mt-1.5 tabular-nums">
               {savedIds.length}
             </div>
-            <div className="text-xs text-zinc-500 mt-1">Ready for proposal</div>
+            <div className="text-xs text-zinc-500 mt-1">Bookmarked locally</div>
           </div>
         </div>
       </section>
@@ -130,10 +143,10 @@ export function DashboardPage({
         <div className="px-6 py-4 border-b border-zinc-800/80 flex items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-base font-semibold text-zinc-100">
-              Sample Engagements &amp; Milestones (Demo Data)
+              Fictional Sample Milestones (Demo Data)
             </h2>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Preview local milestone state transitions on illustrative sprint
+              Preview local milestone state changes on illustrative INR sprint
               entries.
             </p>
           </div>
@@ -142,7 +155,7 @@ export function DashboardPage({
             onClick={() => onNavigate('discover')}
             className="text-xs font-medium text-violet-400 hover:text-violet-300 whitespace-nowrap shrink-0"
           >
-            Browse demo feed
+            Open SmartMatch feed
           </button>
         </div>
 
@@ -150,8 +163,8 @@ export function DashboardPage({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-zinc-800/80 text-xs font-medium text-zinc-400 bg-[#0D0D11]">
-                <th className="px-6 py-3">Sample Project &amp; Org</th>
-                <th className="px-6 py-3">Milestone</th>
+                <th className="px-6 py-3">Fictional Project &amp; Org</th>
+                <th className="px-6 py-3">Sample Milestone</th>
                 <th className="px-6 py-3">Target Date</th>
                 <th className="px-6 py-3">Status</th>
                 <th className="px-6 py-3 text-right">Sample Budget</th>
@@ -170,19 +183,39 @@ export function DashboardPage({
                     </div>
                     <div className="text-xs text-zinc-400">{item.client}</div>
                   </td>
-                  <td className={`px-6 text-zinc-300 ${compactTables ? 'py-2.5' : 'py-3.5'}`}>
+                  <td
+                    className={`px-6 text-zinc-300 ${
+                      compactTables ? 'py-2.5' : 'py-3.5'
+                    }`}
+                  >
                     {item.milestoneName}
                   </td>
-                  <td className={`px-6 text-xs text-zinc-400 font-mono tabular-nums whitespace-nowrap ${compactTables ? 'py-2.5' : 'py-3.5'}`}>
+                  <td
+                    className={`px-6 text-xs text-zinc-400 font-mono tabular-nums whitespace-nowrap ${
+                      compactTables ? 'py-2.5' : 'py-3.5'
+                    }`}
+                  >
                     {item.dueDate}
                   </td>
-                  <td className={`px-6 whitespace-nowrap ${compactTables ? 'py-2.5' : 'py-3.5'}`}>
+                  <td
+                    className={`px-6 whitespace-nowrap ${
+                      compactTables ? 'py-2.5' : 'py-3.5'
+                    }`}
+                  >
                     {renderStatus(item.status)}
                   </td>
-                  <td className={`px-6 text-right font-mono font-medium text-zinc-100 tabular-nums whitespace-nowrap ${compactTables ? 'py-2.5' : 'py-3.5'}`}>
-                    {formatCurrency(item.payoutUsd)}
+                  <td
+                    className={`px-6 text-right font-mono font-medium text-zinc-100 tabular-nums whitespace-nowrap ${
+                      compactTables ? 'py-2.5' : 'py-3.5'
+                    }`}
+                  >
+                    {formatCurrency(item.budgetInr)}
                   </td>
-                  <td className={`px-6 text-right whitespace-nowrap ${compactTables ? 'py-2.5' : 'py-3.5'}`}>
+                  <td
+                    className={`px-6 text-right whitespace-nowrap ${
+                      compactTables ? 'py-2.5' : 'py-3.5'
+                    }`}
+                  >
                     {item.status === 'Active' ? (
                       <button
                         type="button"
@@ -190,7 +223,7 @@ export function DashboardPage({
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-violet-600 hover:bg-violet-500 text-white text-xs font-medium transition-colors"
                       >
                         <Send className="w-3 h-3" aria-hidden="true" />
-                        <span>Submit</span>
+                        <span>Mark Reviewed</span>
                       </button>
                     ) : (
                       <span className="text-xs text-zinc-500">
@@ -209,12 +242,12 @@ export function DashboardPage({
         </div>
       </section>
 
-      {/* Bottom 2-Column Split: Recommended Bounties + Learning Next */}
+      {/* Bottom 2-Column Split: Sample Opportunities + Learning Next */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <section className="lg:col-span-7 rounded-xl border border-zinc-800/80 bg-[#111115] overflow-hidden">
           <div className="px-6 py-4 border-b border-zinc-800/80 flex items-center justify-between gap-4">
             <h2 className="font-display text-base font-semibold text-zinc-100">
-              Recommended Opportunities
+              Sample Opportunity Listings (Fictional Demo)
             </h2>
             <button
               type="button"
@@ -250,14 +283,12 @@ export function DashboardPage({
                       <span className="mx-1.5 text-zinc-600" aria-hidden="true">
                         ·
                       </span>
-                      <span className="font-mono tabular-nums">
-                        {opp.durationWeeks} weeks
-                      </span>
+                      <span>{opp.skillLevel}</span>
                       <span className="mx-1.5 text-zinc-600" aria-hidden="true">
                         ·
                       </span>
                       <span className="font-mono text-zinc-200 tabular-nums">
-                        {formatCurrency(opp.budgetUsd)}
+                        {formatCurrency(opp.budgetInr)}
                       </span>
                     </p>
                   </div>

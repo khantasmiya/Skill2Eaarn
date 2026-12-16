@@ -26,7 +26,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
 
   return (
     <div className="min-h-screen bg-[#09090B] text-zinc-100">
-      {/* Strict 3-Zone Top Bar Contract */}
+      {/* Top Bar */}
       <header className="border-b border-zinc-800/80 bg-[#09090B]/95 backdrop-blur-sm sticky top-0 z-40">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-8">
           <a
@@ -54,13 +54,13 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               href="#tracks"
               className="hover:text-zinc-100 transition-colors whitespace-nowrap shrink-0"
             >
-              Tracks
+              Skill Tracks
             </a>
             <a
               href="#outcomes"
               className="hover:text-zinc-100 transition-colors whitespace-nowrap shrink-0"
             >
-              Outcomes
+              SmartMatch
             </a>
             <a
               href="#access"
@@ -88,7 +88,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-center">
               <p className="text-xs font-medium tracking-wide text-violet-400 mb-3">
-                Semantic Skill-to-Opportunity Workspace
+                India-Focused Skill-to-Opportunity Workspace (Demo)
               </p>
               <h1
                 className="font-display font-bold tracking-tight text-zinc-100 leading-[1.08]"
@@ -97,12 +97,13 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                   textWrap: 'balance',
                 }}
               >
-                Match engineering skills to scoped project briefs
+                Match practical skills to scoped project briefs
               </h1>
               <p className="mt-5 text-base sm:text-lg text-zinc-400 leading-relaxed max-w-xl">
-                Organize practice modules, curate proof-of-work case studies, and
-                rank illustrative opportunity briefs against your profile using
-                BharatGen Param 2 embeddings and cosine similarity.
+                Built for learners and freelancers across India spanning coding,
+                presentation &amp; graphic design, video editing, teaching, and
+                bilingual documentation. Rank fictional INR opportunity briefs
+                using BharatGen Param 2 embeddings and cosine similarity.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <button
@@ -118,7 +119,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                   onClick={() => onNavigate('discover')}
                   className="inline-flex items-center gap-2 px-4 py-3 rounded-lg border border-zinc-800 hover:border-zinc-700 bg-[#111115] text-zinc-200 hover:text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
-                  Browse Demo Feed
+                  Try SmartMatch Feed
                 </button>
               </div>
             </div>
@@ -127,7 +128,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               <div className="w-full rounded-xl overflow-hidden border border-zinc-800/80 bg-[#111115]">
                 <MediaFrame
                   src={HERO_IMAGE_URL}
-                  alt="Senior product engineer working on Skill2Earn dark analytics workspace"
+                  alt="Contributor working on the Skill2Earn dark analytics workspace"
                   fallbackTitle="Skill2Earn Workspace"
                   aspectClass="aspect-[16/9] lg:h-full lg:aspect-auto"
                   className="w-full h-full min-h-[260px]"
@@ -151,23 +152,23 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                 Cosine
               </div>
               <div className="text-xs sm:text-sm text-zinc-400 mt-1">
-                Vector similarity ranking metric
+                Transparent similarity score ranking
               </div>
             </div>
             <div className="p-5 sm:p-6">
               <div className="font-mono text-xl sm:text-2xl font-semibold text-zinc-100 tabular-nums">
-                8 Views
+                INR (₹)
               </div>
               <div className="text-xs sm:text-sm text-zinc-400 mt-1">
-                Complete interactive workspace
+                Illustrative India-focused budgets
               </div>
             </div>
             <div className="p-5 sm:p-6">
               <div className="font-mono text-xl sm:text-2xl font-semibold text-zinc-100">
-                Demo Data
+                Fictional Demo
               </div>
               <div className="text-xs sm:text-sm text-zinc-400 mt-1">
-                Illustrative briefs & local state
+                Sample briefs &amp; local browser state
               </div>
             </div>
           </div>
@@ -181,12 +182,12 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
           <div className="max-w-[1280px] mx-auto px-4 sm:px-8 py-16">
             <div className="max-w-2xl mb-10">
               <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-zinc-100">
-                One workspace from skill practice to semantic matching
+                Inclusive skill pathways from typing and teaching to software
               </h2>
               <p className="text-zinc-400 mt-3 text-sm sm:text-base leading-relaxed">
-                Explore how skill tracks, portfolio case studies, and server-side
-                Param 2 vector similarity work together in an illustrative demo
-                environment.
+                Explore practice tracks, sample case studies, and server-side
+                BharatGen Param 2 semantic matching across beginner, intermediate,
+                and advanced skill levels.
               </p>
             </div>
 
@@ -194,27 +195,27 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               <div className="md:col-span-2 p-6 sm:p-8 rounded-xl border border-zinc-800/80 bg-[#111115] flex flex-col justify-between">
                 <div>
                   <span className="text-xs font-mono text-violet-400">
-                    01. Semantic Opportunity Discovery
+                    01. SmartMatch Semantic Discovery
                   </span>
                   <h3 className="font-display text-xl font-semibold text-zinc-100 mt-2">
-                    Sample briefs ranked with Param 2 embeddings
+                    Rank fictional INR briefs with Param 2 embeddings
                   </h3>
                   <p className="text-sm text-zinc-400 mt-2 leading-relaxed max-w-xl">
-                    Browse illustrative project briefs with scoped budgets and
-                    deliverables, filter by discipline, or rank listings against
-                    your profile via server-side Param 2 cosine similarity.
+                    Enter your own skill query or use your profile summary to
+                    generate BharatGen Param 2 vectors on the server and inspect
+                    raw cosine similarity scores transparently.
                   </p>
                 </div>
                 <div className="mt-6 pt-5 border-t border-zinc-800/80 flex items-center justify-between gap-4">
                   <span className="text-xs text-zinc-400">
-                    Frontend · Product Design · Smart Contracts · DevOps (Demo)
+                    Coding · Design &amp; Decks · Video Editing · Teaching · Typing &amp; Docs
                   </span>
                   <button
                     type="button"
                     onClick={() => onNavigate('discover')}
                     className="text-sm font-medium text-violet-400 hover:text-violet-300 whitespace-nowrap shrink-0"
                   >
-                    Explore feed
+                    Open SmartMatch
                   </button>
                 </div>
               </div>
@@ -225,11 +226,11 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                     02. Learning Studio
                   </span>
                   <h3 className="font-display text-xl font-semibold text-zinc-100 mt-2">
-                    Deliverable-first skill tracks
+                    Practice across diverse skills
                   </h3>
                   <p className="text-sm text-zinc-400 mt-2 leading-relaxed">
-                    Practice TypeScript state machines, WCAG contrast audits,
-                    and contract testing with sample deliverables.
+                    Follow sample modules covering React builds, pitch decks,
+                    subtitled video reels, bilingual study notes, and teaching.
                   </p>
                 </div>
                 <div className="mt-6 pt-5 border-t border-zinc-800/80">
@@ -249,11 +250,11 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                     03. Sample Portfolio
                   </span>
                   <h3 className="font-display text-xl font-semibold text-zinc-100 mt-2">
-                    Structured case study showcase
+                    Organize demo case studies
                   </h3>
                   <p className="text-sm text-zinc-400 mt-2 leading-relaxed">
-                    Organize sample project case studies with technical stacks
-                    and outcome notes stored locally in your browser.
+                    Store fictional sample projects, slide decks, and edited
+                    video briefs locally in your browser without external claims.
                   </p>
                 </div>
                 <div className="mt-6 pt-5 border-t border-zinc-800/80">
@@ -270,15 +271,15 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               <div className="md:col-span-2 p-6 sm:p-8 rounded-xl border border-zinc-800/80 bg-[#111115] flex flex-col justify-between">
                 <div>
                   <span className="text-xs font-mono text-violet-400">
-                    04. Local Sprint & Preference Controls
+                    04. Local Sprint Preview &amp; Saved Briefs
                   </span>
                   <h3 className="font-display text-xl font-semibold text-zinc-100 mt-2">
-                    Interactive milestone preview and saved briefs
+                    Track fictional milestones and private notes
                   </h3>
                   <p className="text-sm text-zinc-400 mt-2 leading-relaxed max-w-xl">
-                    Preview sprint status transitions, manage bookmarked sample
-                    opportunities, and test workspace preferences locally without
-                    external payment or escrow integrations.
+                    Preview sprint status changes, bookmark sample INR briefs,
+                    and test workspace preferences locally. No live payments,
+                    escrow, verified employers, or guaranteed work are implied.
                   </p>
                 </div>
                 <div className="mt-6 pt-5 border-t border-zinc-800/80 flex items-center justify-between gap-4">
@@ -298,17 +299,17 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
           </div>
         </section>
 
-        {/* Learning Tracks & Outcomes */}
+        {/* Learning Tracks */}
         <section id="tracks" className="border-t border-zinc-800/80">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-8 py-16">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
               <div className="max-w-xl">
                 <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-zinc-100">
-                  Sample practice tracks in Learning Studio
+                  Fictional practice tracks in Learning Studio
                 </h2>
                 <p className="text-zinc-400 mt-2 text-sm sm:text-base">
-                  Structured practice modules included in the workspace demo
-                  across core technical disciplines.
+                  Illustrative curriculum modules designed for Indian learners
+                  at beginner and intermediate levels.
                 </p>
               </div>
               <button
@@ -323,22 +324,22 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {[
                 {
-                  title: 'Production TypeScript Systems',
-                  meta: '4 Modules · 110 min · Frontend',
+                  title: 'Practical Web & TypeScript Builds',
+                  meta: '4 Modules · 110 min · Coding (Intermediate)',
                   detail:
-                    'Strict union state machines, accessible data grids, and node:test verification for web applications.',
+                    'Accessible invoice tables, form state machines, and pure logic tests for Indian retail workflows.',
                 },
                 {
-                  title: 'Dark SaaS Design Architecture',
-                  meta: '3 Modules · 75 min · Product Design',
+                  title: 'Pitch Decks, UI & Visual Design',
+                  meta: '3 Modules · 75 min · Design & Decks (Beginner–Int.)',
                   detail:
-                    'Surface luminance discipline, tabular numeral layouts, and WCAG AA component tokens.',
+                    'Clean slide hierarchy, Canva/Figma product catalogues, and WCAG contrast discipline.',
                 },
                 {
-                  title: 'Escrow & Protocol Verification',
-                  meta: '3 Modules · 100 min · Smart Contracts',
+                  title: 'Video Editing, Teaching & Fast Documentation',
+                  meta: '3 Modules · 80 min · Media & Teaching (Beginner)',
                   detail:
-                    'Pull-payment settlement patterns, invariant fuzzing, and structured security review briefs.',
+                    'Short-form educational reels with bilingual captions, study notes formatting, and live teaching.',
                 },
               ].map((track) => (
                 <div
@@ -359,7 +360,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                     onClick={() => onNavigate('studio')}
                     className="mt-6 text-left text-sm font-medium text-violet-400 hover:text-violet-300"
                   >
-                    Start module
+                    Open sample module
                   </button>
                 </div>
               ))}
@@ -367,14 +368,14 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
           </div>
         </section>
 
-        {/* Semantic Matching & Demo Scope Disclosure */}
+        {/* SmartMatch & Fictional Demo Scope Disclosure */}
         <section
           id="outcomes"
           className="border-t border-zinc-800/80 bg-[#0C0C10]"
         >
           <div className="max-w-[1280px] mx-auto px-4 sm:px-8 py-16">
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-zinc-100 mb-8">
-              Semantic matching &amp; demo scope
+              SmartMatch transparency &amp; fictional demo disclosure
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="p-6 sm:p-8 rounded-xl border border-zinc-800/80 bg-[#111115]">
@@ -382,41 +383,42 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                   BharatGen Param 2 Embedding Pipeline
                 </h3>
                 <p className="text-sm text-zinc-400 mt-2.5 leading-relaxed">
-                  When <code className="font-mono text-zinc-200">PARAM_API_KEY</code> is
-                  configured on the server, the matching endpoint embeds your
-                  profile skills and sample opportunity briefs via{' '}
+                  SmartMatch uses{' '}
                   <code className="font-mono text-zinc-200">param2-embedding</code>{' '}
-                  and ranks candidates strictly by cosine similarity.
+                  as the sole AI model on the backend (secured via{' '}
+                  <code className="font-mono text-zinc-200">PARAM_API_KEY</code>)
+                  and ranks briefs strictly by cosine similarity. Similarity
+                  scores measure vector alignment only, not accuracy or
+                  probability.
                 </p>
               </div>
 
               <div className="p-6 sm:p-8 rounded-xl border border-zinc-800/80 bg-[#111115]">
                 <h3 className="font-display text-base font-semibold text-zinc-100">
-                  Illustrative Demo Data Notice
+                  Fictional Demo Data Notice
                 </h3>
                 <p className="text-sm text-zinc-400 mt-2.5 leading-relaxed">
-                  All opportunities, organizations, milestone budgets, case
-                  studies, and contributor profiles shown in this app are
-                  illustrative demo records stored locally. No live job listings,
-                  verified clients, escrow, or financial transactions are
-                  executed.
+                  All clients, organisations, INR budgets, portfolio outcomes,
+                  learning tracks, and profiles in this workspace are fictional
+                  demo fixtures stored locally. There are no verified clients,
+                  real earnings, escrow accounts, or guaranteed jobs.
                 </p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Cohort / Workspace Access Capture */}
+        {/* Demo Digest Opt-In */}
         <section id="access" className="border-t border-zinc-800/80">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-8 py-16">
             <div className="p-8 sm:p-10 rounded-xl border border-zinc-800/80 bg-[#111115] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-7">
                 <h2 className="font-display text-2xl font-bold tracking-tight text-zinc-100">
-                  Ready to step inside the Skill2Earn 3.0 workspace?
+                  Explore the Skill2Earn 3.0 workspace
                 </h2>
                 <p className="text-sm sm:text-base text-zinc-400 mt-2 max-w-xl">
-                  Launch the interactive workspace right now or request weekly
-                  curated contract digests sent to your inbox.
+                  Launch the interactive 8-page workspace now or preview the
+                  local digest confirmation flow below.
                 </p>
               </div>
               <div className="lg:col-span-5">
@@ -425,10 +427,11 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                     <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
                     <div>
                       <p className="text-sm font-medium text-zinc-100">
-                        Digest request confirmed
+                        Local preview confirmed
                       </p>
                       <p className="text-xs text-zinc-400 mt-0.5">
-                        Weekly contract briefings will go to {inviteEmail}.
+                        Demo form state saved for {inviteEmail} (no external
+                        email is sent).
                       </p>
                     </div>
                   </div>
@@ -438,7 +441,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                       htmlFor="landing-digest-email"
                       className="block text-xs font-medium text-zinc-400 mb-2"
                     >
-                      Weekly bounty briefing email
+                      Demo digest email preview
                     </label>
                     <div className="flex flex-col sm:flex-row gap-2.5">
                       <input
@@ -449,14 +452,14 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                           setInviteEmail(e.target.value);
                           if (inviteError) setInviteError('');
                         }}
-                        placeholder="you@domain.com"
+                        placeholder="ananya@example.com"
                         className="flex-1 px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-violet-500"
                       />
                       <button
                         type="submit"
                         className="px-4 py-2.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                       >
-                        Request Digest
+                        Preview Digest
                       </button>
                     </div>
                     {inviteError && (
@@ -470,10 +473,13 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
         </section>
       </main>
 
-      {/* Quiet Footer */}
+      {/* Footer */}
       <footer className="border-t border-zinc-800/80 py-8">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-zinc-500">
-          <span>Skill2Earn 3.0 · Illustrative Demo Workspace</span>
+          <span>
+            Skill2Earn 3.0 · Fictional Demo Workspace · Powered solely by
+            BharatGen Param 2
+          </span>
           <div className="flex flex-wrap items-center gap-5">
             <button
               type="button"

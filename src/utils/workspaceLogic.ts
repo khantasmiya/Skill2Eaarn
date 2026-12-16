@@ -2,6 +2,7 @@ import {
   LearningTrack,
   Opportunity,
   OpportunityCategory,
+  SkillLevel,
   SortOption,
 } from '../types/app';
 
@@ -9,13 +10,19 @@ export function filterAndSortOpportunities(
   opportunities: Opportunity[],
   query: string,
   category: OpportunityCategory | 'All',
-  sortBy: SortOption
+  sortBy: SortOption,
+  skillLevel: SkillLevel | 'All' = 'All'
 ): Opportunity[] {
   const normalizedQuery = query.trim().toLowerCase();
 
   const filtered = opportunities.filter((item) => {
     const matchesCategory = category === 'All' || item.category === category;
     if (!matchesCategory) {
+      return false;
+    }
+    const matchesLevel =
+      skillLevel === 'All' || item.skillLevel === skillLevel;
+    if (!matchesLevel) {
       return false;
     }
     if (!normalizedQuery) {
@@ -26,6 +33,8 @@ export function filterAndSortOpportunities(
       item.client,
       item.summary,
       item.category,
+      item.skillLevel,
+      item.location,
       ...item.requiredSkills,
     ]
       .join(' ')
@@ -35,7 +44,7 @@ export function filterAndSortOpportunities(
 
   return [...filtered].sort((a, b) => {
     if (sortBy === 'highest') {
-      return b.budgetUsd - a.budgetUsd;
+      return b.budgetInr - a.budgetInr;
     }
     if (sortBy === 'shortest') {
       return a.durationWeeks - b.durationWeeks;
@@ -86,9 +95,9 @@ export function calculateOverallStudioProgress(
 }
 
 export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat('en-IN', {
     style: 'currency',
-    currency: 'USD',
+    currency: 'INR',
     maximumFractionDigits: 0,
   }).format(amount);
 }

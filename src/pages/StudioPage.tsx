@@ -49,15 +49,20 @@ export function StudioPage({
 
   return (
     <div className="space-y-6">
+      <div className="px-4 py-2.5 rounded-lg border border-zinc-800/80 bg-[#111115] text-xs text-zinc-400">
+        Fictional demo curriculum — sample learning tracks, mentors, and
+        completion progress are stored locally in your browser.
+      </div>
+
       {/* Overall Studio Summary Bar */}
       <div className="p-5 sm:p-6 rounded-xl border border-zinc-800/80 bg-[#111115] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="font-display text-base font-semibold text-zinc-100">
-            Skill Readiness Curriculum
+            Skill Readiness Curriculum (Demo)
           </h2>
           <p className="text-xs sm:text-sm text-zinc-400 mt-1">
-            Practice core deliverables across sample tracks to organize your
-            skills and local progress.
+            Practice core deliverables across coding, decks, video editing, and
+            teaching tracks.
           </p>
         </div>
         <div className="sm:text-right shrink-0">

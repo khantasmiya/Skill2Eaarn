@@ -5,14 +5,23 @@ import {
   mapWithConcurrency,
   MAX_CANDIDATES,
   MAX_TEXT_LENGTH,
+  NumpyUnavailableError,
   PARAM_EMBEDDING_MODEL,
-  rankWithNumpyOrFallback,
+  rankWithNumpy,
 } from './paramEmbeddings.ts';
-import type { MatchCandidateInput } from './paramEmbeddings.ts';
+import type {
+  MatchCandidateInput,
+  RankedMatchResult,
+  SimilarityEngine,
+} from './paramEmbeddings.ts';
 
 export interface ApiRouterDeps {
   getApiKey?: () => string | undefined;
   fetchImpl?: typeof fetch;
+  rankImpl?: (
+    queryEmbedding: number[],
+    candidates: Array<{ id: string; embedding: number[] }>
+  ) => Promise<{ results: RankedMatchResult[]; similarityEngine: SimilarityEngine }>;
 }
 
 const MAX_CACHE_ENTRIES = 200;
@@ -21,6 +30,7 @@ export function createApiRouter(deps: ApiRouterDeps = {}): Router {
   const router = express.Router();
   const getApiKey = deps.getApiKey ?? (() => process.env.PARAM_API_KEY);
   const fetchImpl = deps.fetchImpl ?? fetch;
+  const rankImpl = deps.rankImpl ?? rankWithNumpy;
   const embeddingCache = new Map<string, number[]>();
 
   const getCachedOrGenerateEmbedding = async (
@@ -148,6 +158,7 @@ export function createApiRouter(deps: ApiRouterDeps = {}): Router {
       res.json({
         configured: false,
         model: PARAM_EMBEDDING_MODEL,
+        similarityEngine: null,
         results: [],
         message:
           'Configure PARAM_API_KEY in server secrets to run live BharatGen Param 2 semantic matching.',
@@ -157,12 +168,12 @@ export function createApiRouter(deps: ApiRouterDeps = {}): Router {
 
     try {
       const allTexts = [queryText.trim(), ...candidates.map((c) => c.text)];
-      const vectors = await mapWithConcurrency(allTexts, 2, (text) =>
+      const vectors = await mapWithConcurrency(allTexts, 4, (text) =>
         getCachedOrGenerateEmbedding(text, apiKey)
       );
       const [queryEmbedding, ...candidateEmbeddings] = vectors;
 
-      const { results, similarityEngine } = await rankWithNumpyOrFallback(
+      const { results, similarityEngine } = await rankImpl(
         queryEmbedding,
         candidates.map((c, idx) => ({
           id: c.id,
@@ -173,13 +184,27 @@ export function createApiRouter(deps: ApiRouterDeps = {}): Router {
       res.json({
         configured: true,
         model: PARAM_EMBEDDING_MODEL,
+        queryText: queryText.trim(),
+        embeddingDimension: queryEmbedding.length,
         similarityEngine,
         results,
       });
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'Semantic matching failed.';
-      res.status(502).json({ error: message });
+      if (err instanceof NumpyUnavailableError) {
+        res.status(503).json({
+          error: message,
+          configured: true,
+          model: PARAM_EMBEDDING_MODEL,
+          similarityEngine: null,
+        });
+        return;
+      }
+      res.status(502).json({
+        error: message,
+        similarityEngine: null,
+      });
     }
   });
 

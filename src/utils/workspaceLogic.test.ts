@@ -10,34 +10,44 @@ import {
 } from './workspaceLogic';
 import { SEED_LEARNING_TRACKS, SEED_OPPORTUNITIES } from '../data/seedData';
 
-test('filterAndSortOpportunities filters by category and search query', () => {
-  const frontendOnly = filterAndSortOpportunities(
+test('filterAndSortOpportunities filters by category, skill level, and search query', () => {
+  const codingOnly = filterAndSortOpportunities(
     SEED_OPPORTUNITIES,
     '',
-    'Frontend',
+    'Coding',
     'highest'
   );
-  assert.ok(frontendOnly.length >= 2);
-  assert.ok(frontendOnly.every((o) => o.category === 'Frontend'));
+  assert.ok(codingOnly.length >= 2);
+  assert.ok(codingOnly.every((o) => o.category === 'Coding'));
 
-  const treasurySearch = filterAndSortOpportunities(
+  const beginnerOnly = filterAndSortOpportunities(
     SEED_OPPORTUNITIES,
-    'treasury',
+    '',
+    'All',
+    'highest',
+    'Beginner'
+  );
+  assert.ok(beginnerOnly.length >= 2);
+  assert.ok(beginnerOnly.every((o) => o.skillLevel === 'Beginner'));
+
+  const gstSearch = filterAndSortOpportunities(
+    SEED_OPPORTUNITIES,
+    'GST',
     'All',
     'highest'
   );
-  assert.equal(treasurySearch.length, 1);
-  assert.equal(treasurySearch[0].id, 'opp-1');
+  assert.equal(gstSearch.length, 1);
+  assert.equal(gstSearch[0].id, 'opp-1');
 });
 
-test('filterAndSortOpportunities sorts highest budget and shortest duration', () => {
+test('filterAndSortOpportunities sorts highest INR budget and shortest duration', () => {
   const byHighest = filterAndSortOpportunities(
     SEED_OPPORTUNITIES,
     '',
     'All',
     'highest'
   );
-  assert.ok(byHighest[0].budgetUsd >= byHighest[1].budgetUsd);
+  assert.ok(byHighest[0].budgetInr >= byHighest[1].budgetInr);
 
   const byShortest = filterAndSortOpportunities(
     SEED_OPPORTUNITIES,
@@ -74,8 +84,9 @@ test('calculateTrackProgress and calculateOverallStudioProgress compute percenta
   assert.equal(overall.percentage, 10);
 });
 
-test('formatCurrency and validateEmail behave deterministically', () => {
-  assert.equal(formatCurrency(6800), '$6,800');
-  assert.equal(validateEmail('maya.lin@skill2earn.io'), true);
+test('formatCurrency formats INR and validateEmail behaves deterministically', () => {
+  assert.equal(formatCurrency(55000), '₹55,000');
+  assert.equal(formatCurrency(1200), '₹1,200');
+  assert.equal(validateEmail('ananya.sharma@example.com'), true);
   assert.equal(validateEmail('not-an-email'), false);
 });

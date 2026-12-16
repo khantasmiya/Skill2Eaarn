@@ -13,16 +13,31 @@ export function ProfilePage({ profile, onUpdateProfile }: ProfilePageProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<UserProfile>(profile);
   const [newSkill, setNewSkill] = useState('');
+  const [profileError, setProfileError] = useState('');
   const [savedNotice, setSavedNotice] = useState(false);
 
   const handleToggleEdit = () => {
     if (isEditing) {
+      if (!draft.name.trim() || !draft.role.trim() || !draft.bio.trim()) {
+        setProfileError(
+          'Full name, headline role, and contributor summary cannot be empty.'
+        );
+        return;
+      }
+      if (draft.hourlyRateInr < 100 || draft.hourlyRateInr > 50000) {
+        setProfileError(
+          'Sample hourly rate must be between ₹100 and ₹50,000.'
+        );
+        return;
+      }
+      setProfileError('');
       onUpdateProfile(draft);
       setIsEditing(false);
       setSavedNotice(true);
       window.setTimeout(() => setSavedNotice(false), 3000);
     } else {
       setDraft(profile);
+      setProfileError('');
       setIsEditing(true);
       setSavedNotice(false);
     }
@@ -50,8 +65,9 @@ export function ProfilePage({ profile, onUpdateProfile }: ProfilePageProps) {
   return (
     <div className="space-y-6">
       <div className="px-4 py-2.5 rounded-lg border border-zinc-800/80 bg-[#111115] text-xs text-zinc-400">
-        Illustrative demo profile — skills and bio here are used as the query
-        text for BharatGen Param 2 semantic matching.
+        Fictional demo profile — skills, INR benchmark rate, and summary here
+        are editable locally and used as the default query for BharatGen Param 2
+        SmartMatch.
       </div>
 
       {/* Header Card */}
@@ -117,12 +133,15 @@ export function ProfilePage({ profile, onUpdateProfile }: ProfilePageProps) {
 
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400 pt-1">
                 <span className="inline-flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-zinc-500" aria-hidden="true" />
+                  <MapPin
+                    className="w-3.5 h-3.5 text-zinc-500"
+                    aria-hidden="true"
+                  />
                   {current.location}
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="font-mono tabular-nums text-zinc-200">
-                  {formatCurrency(current.hourlyRateUsd)}/hr base rate
+                  {formatCurrency(current.hourlyRateInr)}/hr sample rate
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>{current.availability}</span>
@@ -136,6 +155,7 @@ export function ProfilePage({ profile, onUpdateProfile }: ProfilePageProps) {
                 type="button"
                 onClick={() => {
                   setDraft(profile);
+                  setProfileError('');
                   setIsEditing(false);
                 }}
                 className="px-3.5 py-2 rounded-lg border border-zinc-800 text-xs font-medium text-zinc-300 hover:text-zinc-100"
@@ -153,10 +173,14 @@ export function ProfilePage({ profile, onUpdateProfile }: ProfilePageProps) {
           </div>
         </div>
 
+        {profileError && (
+          <p className="mt-4 text-xs text-rose-400">{profileError}</p>
+        )}
+
         {savedNotice && (
           <div className="mt-4 px-3.5 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 inline-flex items-center gap-2">
             <Check className="w-3.5 h-3.5" aria-hidden="true" />
-            Profile details updated across your workspace.
+            Profile details updated locally across your workspace.
           </div>
         )}
 
@@ -168,7 +192,7 @@ export function ProfilePage({ profile, onUpdateProfile }: ProfilePageProps) {
                 htmlFor="profile-location"
                 className="block text-xs font-medium text-zinc-400 mb-1.5"
               >
-                Location & Timezone
+                City &amp; Timezone
               </label>
               <input
                 id="profile-location"
@@ -186,18 +210,18 @@ export function ProfilePage({ profile, onUpdateProfile }: ProfilePageProps) {
                 htmlFor="profile-rate"
                 className="block text-xs font-medium text-zinc-400 mb-1.5"
               >
-                Hourly Benchmark (USD)
+                Sample Hourly Rate (INR ₹)
               </label>
               <input
                 id="profile-rate"
                 type="number"
-                min={25}
-                max={500}
-                value={draft.hourlyRateUsd}
+                min={100}
+                max={50000}
+                value={draft.hourlyRateInr}
                 onChange={(e) =>
                   setDraft({
                     ...draft,
-                    hourlyRateUsd: Number(e.target.value) || 0,
+                    hourlyRateInr: Number(e.target.value) || 0,
                   })
                 }
                 className="w-full px-3 py-2 rounded-lg bg-[#09090B] border border-zinc-800 text-sm font-mono text-zinc-100 focus:outline-none focus:border-violet-500"
@@ -223,8 +247,8 @@ export function ProfilePage({ profile, onUpdateProfile }: ProfilePageProps) {
                 className="w-full px-3 py-2 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-violet-500"
               >
                 <option value="Open to Sprints">Open to Sprints</option>
-                <option value="Booked Until Jan">Booked Until Jan</option>
-                <option value="Advisory Only">Advisory Only</option>
+                <option value="Available Weekends">Available Weekends</option>
+                <option value="Part-Time Only">Part-Time Only</option>
               </select>
             </div>
           </div>
@@ -255,7 +279,7 @@ export function ProfilePage({ profile, onUpdateProfile }: ProfilePageProps) {
 
           <div className="pt-5 border-t border-zinc-800/80">
             <h3 className="font-display text-base font-semibold text-zinc-100 mb-3">
-              Work History
+              Fictional Work History (Demo)
             </h3>
             <div className="space-y-4">
               {current.experience.map((exp) => (
@@ -283,7 +307,7 @@ export function ProfilePage({ profile, onUpdateProfile }: ProfilePageProps) {
         <section className="lg:col-span-5 space-y-6">
           <div className="p-6 rounded-xl border border-zinc-800/80 bg-[#111115]">
             <h3 className="font-display text-base font-semibold text-zinc-100">
-              Core Capabilities
+              Core Skills (Editable)
             </h3>
             {isEditing ? (
               <div className="mt-3 space-y-3">
@@ -292,7 +316,7 @@ export function ProfilePage({ profile, onUpdateProfile }: ProfilePageProps) {
                     type="text"
                     value={newSkill}
                     onChange={(e) => setNewSkill(e.target.value)}
-                    placeholder="Add skill..."
+                    placeholder="Add skill (e.g. Hindi Typing, Canva)..."
                     aria-label="Add a capability skill"
                     className="flex-1 px-3 py-2 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-violet-500"
                   />
@@ -327,7 +351,7 @@ export function ProfilePage({ profile, onUpdateProfile }: ProfilePageProps) {
 
           <div className="p-6 rounded-xl border border-zinc-800/80 bg-[#111115]">
             <h3 className="font-display text-base font-semibold text-zinc-100 mb-3">
-              Sample Track Records
+              Fictional Track Records (Demo)
             </h3>
             <div className="space-y-3">
               {current.credentials.map((cred) => (
