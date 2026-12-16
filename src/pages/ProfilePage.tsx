@@ -49,6 +49,11 @@ export function ProfilePage({ profile, onUpdateProfile }: ProfilePageProps) {
 
   return (
     <div className="space-y-6">
+      <div className="px-4 py-2.5 rounded-lg border border-zinc-800/80 bg-[#111115] text-xs text-zinc-400">
+        Illustrative demo profile — skills and bio here are used as the query
+        text for BharatGen Param 2 semantic matching.
+      </div>
+
       {/* Header Card */}
       <section className="p-6 sm:p-8 rounded-xl border border-zinc-800/80 bg-[#111115]">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
@@ -322,7 +327,7 @@ export function ProfilePage({ profile, onUpdateProfile }: ProfilePageProps) {
 
           <div className="p-6 rounded-xl border border-zinc-800/80 bg-[#111115]">
             <h3 className="font-display text-base font-semibold text-zinc-100 mb-3">
-              Verified Credentials
+              Sample Track Records
             </h3>
             <div className="space-y-3">
               {current.credentials.map((cred) => (
@@ -339,7 +344,7 @@ export function ProfilePage({ profile, onUpdateProfile }: ProfilePageProps) {
                       {cred.title}
                     </div>
                     <div className="text-xs text-zinc-400 mt-0.5">
-                      {cred.issuer} · Issued {cred.issuedDate}
+                      {cred.issuer} · {cred.issuedDate}
                     </div>
                   </div>
                 </div>

@@ -38,7 +38,7 @@ export interface EngagementMilestone {
   milestoneName: string;
   dueDate: string;
   payoutUsd: number;
-  status: 'In Review' | 'Active' | 'Scheduled' | 'Paid';
+  status: 'In Review' | 'Active' | 'Scheduled' | 'Demo Complete';
 }
 
 export interface LearningLesson {

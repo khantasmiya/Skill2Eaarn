@@ -106,7 +106,7 @@ export function PortfolioPage({
         </div>
 
         <span className="text-xs font-mono text-zinc-400 tabular-nums shrink-0">
-          {visibleItems.length} verified{' '}
+          {visibleItems.length} sample{' '}
           {visibleItems.length === 1 ? 'case study' : 'case studies'}
         </span>
       </div>
@@ -118,8 +118,8 @@ export function PortfolioPage({
             No case studies in {filterCategory}
           </h2>
           <p className="text-sm text-zinc-400 mt-1.5">
-            Add a verified project deliverable or switch categories to view your
-            existing work.
+            Add a sample project deliverable or switch categories to view your
+            existing entries.
           </p>
           <button
             type="button"
@@ -239,7 +239,7 @@ export function PortfolioPage({
         isOpen={isAddModalOpen}
         onClose={onCloseAddModal}
         title="Add Portfolio Case Study"
-        subtitle="Publish a verified deliverable to strengthen client matching."
+        subtitle="Add a sample deliverable to your local browser portfolio."
       >
         <form onSubmit={handleCreateSubmit} className="space-y-4">
           <div>

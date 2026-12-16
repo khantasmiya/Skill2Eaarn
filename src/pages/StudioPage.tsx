@@ -56,8 +56,8 @@ export function StudioPage({
             Skill Readiness Curriculum
           </h2>
           <p className="text-xs sm:text-sm text-zinc-400 mt-1">
-            Complete practical modules to strengthen your verified profile and
-            unlock higher-budget sprint tiers.
+            Practice core deliverables across sample tracks to organize your
+            skills and local progress.
           </p>
         </div>
         <div className="sm:text-right shrink-0">
@@ -223,8 +223,8 @@ export function StudioPage({
 
           <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-zinc-500">
-              Ship your deliverable to your portfolio once verified to attract
-              matching client bounties.
+              Add completed practice deliverables as sample case studies in your
+              local Portfolio view.
             </p>
             <button
               type="button"

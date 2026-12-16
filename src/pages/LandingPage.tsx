@@ -88,7 +88,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-center">
               <p className="text-xs font-medium tracking-wide text-violet-400 mb-3">
-                Verified Skill-to-Contract Platform
+                Semantic Skill-to-Opportunity Workspace
               </p>
               <h1
                 className="font-display font-bold tracking-tight text-zinc-100 leading-[1.08]"
@@ -97,12 +97,12 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                   textWrap: 'balance',
                 }}
               >
-                Turn verified engineering skills into paid client sprints
+                Match engineering skills to scoped project briefs
               </h1>
               <p className="mt-5 text-base sm:text-lg text-zinc-400 leading-relaxed max-w-xl">
-                Complete focused studio modules, ship proof-of-work case studies,
-                and claim fixed-scope bounties with milestone escrow built for
-                independent engineers and designers.
+                Organize practice modules, curate proof-of-work case studies, and
+                rank illustrative opportunity briefs against your profile using
+                BharatGen Param 2 embeddings and cosine similarity.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <button
@@ -118,7 +118,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                   onClick={() => onNavigate('discover')}
                   className="inline-flex items-center gap-2 px-4 py-3 rounded-lg border border-zinc-800 hover:border-zinc-700 bg-[#111115] text-zinc-200 hover:text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
-                  Browse Opportunities
+                  Browse Demo Feed
                 </button>
               </div>
             </div>
@@ -136,38 +136,38 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
             </div>
           </div>
 
-          {/* 4-Column Proof Strip */}
+          {/* 4-Column Architecture & Demo Scope Strip */}
           <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 border border-zinc-800/80 rounded-xl bg-[#111115] divide-y lg:divide-y-0 lg:divide-x divide-zinc-800/80">
             <div className="p-5 sm:p-6">
-              <div className="font-mono text-2xl sm:text-3xl font-semibold text-zinc-100 tabular-nums">
-                $1.8M
+              <div className="font-mono text-xl sm:text-2xl font-semibold text-zinc-100">
+                param2-embedding
               </div>
               <div className="text-xs sm:text-sm text-zinc-400 mt-1">
-                Paid to contributors in 2026
+                Exclusive BharatGen embedding model
               </div>
             </div>
             <div className="p-5 sm:p-6">
-              <div className="font-mono text-2xl sm:text-3xl font-semibold text-zinc-100 tabular-nums">
-                420+
+              <div className="font-mono text-xl sm:text-2xl font-semibold text-zinc-100">
+                Cosine
               </div>
               <div className="text-xs sm:text-sm text-zinc-400 mt-1">
-                Verified fixed-scope bounties
+                Vector similarity ranking metric
               </div>
             </div>
             <div className="p-5 sm:p-6">
-              <div className="font-mono text-2xl sm:text-3xl font-semibold text-zinc-100 tabular-nums">
-                14 Days
+              <div className="font-mono text-xl sm:text-2xl font-semibold text-zinc-100 tabular-nums">
+                8 Views
               </div>
               <div className="text-xs sm:text-sm text-zinc-400 mt-1">
-                Median time to first payout
+                Complete interactive workspace
               </div>
             </div>
             <div className="p-5 sm:p-6">
-              <div className="font-mono text-2xl sm:text-3xl font-semibold text-zinc-100 tabular-nums">
-                96%
+              <div className="font-mono text-xl sm:text-2xl font-semibold text-zinc-100">
+                Demo Data
               </div>
               <div className="text-xs sm:text-sm text-zinc-400 mt-1">
-                First-pass milestone approval
+                Illustrative briefs & local state
               </div>
             </div>
           </div>
@@ -181,11 +181,12 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
           <div className="max-w-[1280px] mx-auto px-4 sm:px-8 py-16">
             <div className="max-w-2xl mb-10">
               <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-zinc-100">
-                One workspace from skill calibration to settled payout
+                One workspace from skill practice to semantic matching
               </h2>
               <p className="text-zinc-400 mt-3 text-sm sm:text-base leading-relaxed">
-                Every capability connects directly to client demand so your study
-                time converts into verifiable deliverables and contract revenue.
+                Explore how skill tracks, portfolio case studies, and server-side
+                Param 2 vector similarity work together in an illustrative demo
+                environment.
               </p>
             </div>
 
@@ -193,20 +194,20 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               <div className="md:col-span-2 p-6 sm:p-8 rounded-xl border border-zinc-800/80 bg-[#111115] flex flex-col justify-between">
                 <div>
                   <span className="text-xs font-mono text-violet-400">
-                    01. Curated Opportunity Marketplace
+                    01. Semantic Opportunity Discovery
                   </span>
                   <h3 className="font-display text-xl font-semibold text-zinc-100 mt-2">
-                    Scoped sprints matched to verified capabilities
+                    Sample briefs ranked with Param 2 embeddings
                   </h3>
                   <p className="text-sm text-zinc-400 mt-2 leading-relaxed max-w-xl">
-                    Skip vague freelance bidding wars. Every listing specifies fixed
-                    milestone budgets, explicit deliverables, and engineering
-                    overlap windows before you apply.
+                    Browse illustrative project briefs with scoped budgets and
+                    deliverables, filter by discipline, or rank listings against
+                    your profile via server-side Param 2 cosine similarity.
                   </p>
                 </div>
                 <div className="mt-6 pt-5 border-t border-zinc-800/80 flex items-center justify-between gap-4">
                   <span className="text-xs text-zinc-400">
-                    Frontend · Product Design · Smart Contracts · DevOps
+                    Frontend · Product Design · Smart Contracts · DevOps (Demo)
                   </span>
                   <button
                     type="button"
@@ -227,8 +228,8 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                     Deliverable-first skill tracks
                   </h3>
                   <p className="text-sm text-zinc-400 mt-2 leading-relaxed">
-                    Practice production TypeScript state machines, WCAG contrast
-                    audits, and escrow testing with real client briefs.
+                    Practice TypeScript state machines, WCAG contrast audits,
+                    and contract testing with sample deliverables.
                   </p>
                 </div>
                 <div className="mt-6 pt-5 border-t border-zinc-800/80">
@@ -245,14 +246,14 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               <div className="p-6 sm:p-8 rounded-xl border border-zinc-800/80 bg-[#111115] flex flex-col justify-between">
                 <div>
                   <span className="text-xs font-mono text-violet-400">
-                    03. Proof-of-Work Portfolio
+                    03. Sample Portfolio
                   </span>
                   <h3 className="font-display text-xl font-semibold text-zinc-100 mt-2">
-                    Quantified shipping history
+                    Structured case study showcase
                   </h3>
                   <p className="text-sm text-zinc-400 mt-2 leading-relaxed">
-                    Present audited case studies with before-and-after metrics
-                    alongside verified credentials from completed tracks.
+                    Organize sample project case studies with technical stacks
+                    and outcome notes stored locally in your browser.
                   </p>
                 </div>
                 <div className="mt-6 pt-5 border-t border-zinc-800/80">
@@ -269,20 +270,20 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               <div className="md:col-span-2 p-6 sm:p-8 rounded-xl border border-zinc-800/80 bg-[#111115] flex flex-col justify-between">
                 <div>
                   <span className="text-xs font-mono text-violet-400">
-                    04. Milestone Escrow & Payout Controls
+                    04. Local Sprint & Preference Controls
                   </span>
                   <h3 className="font-display text-xl font-semibold text-zinc-100 mt-2">
-                    Predictable settlement on every approved deliverable
+                    Interactive milestone preview and saved briefs
                   </h3>
                   <p className="text-sm text-zinc-400 mt-2 leading-relaxed max-w-xl">
-                    Track active contract milestones from submission through client
-                    review, with automated ACH or USDC settlement configured in
-                    your workspace settings.
+                    Preview sprint status transitions, manage bookmarked sample
+                    opportunities, and test workspace preferences locally without
+                    external payment or escrow integrations.
                   </p>
                 </div>
                 <div className="mt-6 pt-5 border-t border-zinc-800/80 flex items-center justify-between gap-4">
                   <span className="text-xs text-zinc-400">
-                    Zero invoice chasing · Automated payout thresholds
+                    Client-side demo state · Server-side Param 2 embeddings
                   </span>
                   <button
                     type="button"
@@ -303,11 +304,11 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
               <div className="max-w-xl">
                 <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-zinc-100">
-                  Specialized tracks aligned to open budgets
+                  Sample practice tracks in Learning Studio
                 </h2>
                 <p className="text-zinc-400 mt-2 text-sm sm:text-base">
-                  Complete practical assessments to strengthen matching priority
-                  across high-demand technical categories.
+                  Structured practice modules included in the workspace demo
+                  across core technical disciplines.
                 </p>
               </div>
               <button
@@ -325,7 +326,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                   title: 'Production TypeScript Systems',
                   meta: '4 Modules · 110 min · Frontend',
                   detail:
-                    'Strict union state machines, accessible data grids, and node:test verification for enterprise web apps.',
+                    'Strict union state machines, accessible data grids, and node:test verification for web applications.',
                 },
                 {
                   title: 'Dark SaaS Design Architecture',
@@ -337,7 +338,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                   title: 'Escrow & Protocol Verification',
                   meta: '3 Modules · 100 min · Smart Contracts',
                   detail:
-                    'Pull-payment settlement patterns, invariant fuzzing, and concise security audit briefs.',
+                    'Pull-payment settlement patterns, invariant fuzzing, and structured security review briefs.',
                 },
               ].map((track) => (
                 <div
@@ -366,48 +367,41 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
           </div>
         </section>
 
-        {/* Proof / Attributable Outcomes */}
+        {/* Semantic Matching & Demo Scope Disclosure */}
         <section
           id="outcomes"
           className="border-t border-zinc-800/80 bg-[#0C0C10]"
         >
           <div className="max-w-[1280px] mx-auto px-4 sm:px-8 py-16">
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-zinc-100 mb-8">
-              Verified contributor outcomes
+              Semantic matching &amp; demo scope
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <blockquote className="p-6 sm:p-8 rounded-xl border border-zinc-800/80 bg-[#111115]">
-                <p className="text-sm sm:text-base text-zinc-200 leading-relaxed">
-                  “Before Skill2Earn, I spent 8 hours a week writing unpaid
-                  proposals. After finishing the TypeScript Systems track and
-                  publishing two treasury case studies, I booked $18,400 in
-                  fixed-scope sprints within six weeks.”
+              <div className="p-6 sm:p-8 rounded-xl border border-zinc-800/80 bg-[#111115]">
+                <h3 className="font-display text-base font-semibold text-zinc-100">
+                  BharatGen Param 2 Embedding Pipeline
+                </h3>
+                <p className="text-sm text-zinc-400 mt-2.5 leading-relaxed">
+                  When <code className="font-mono text-zinc-200">PARAM_API_KEY</code> is
+                  configured on the server, the matching endpoint embeds your
+                  profile skills and sample opportunity briefs via{' '}
+                  <code className="font-mono text-zinc-200">param2-embedding</code>{' '}
+                  and ranks candidates strictly by cosine similarity.
                 </p>
-                <footer className="mt-5 pt-4 border-t border-zinc-800/80 text-xs text-zinc-400">
-                  <span className="font-medium text-zinc-200">Maya Lin</span>
-                  <span className="mx-2 text-zinc-600" aria-hidden="true">
-                    ·
-                  </span>
-                  <span>Senior Product Engineer, Northbridge Ledger</span>
-                </footer>
-              </blockquote>
+              </div>
 
-              <blockquote className="p-6 sm:p-8 rounded-xl border border-zinc-800/80 bg-[#111115]">
-                <p className="text-sm sm:text-base text-zinc-200 leading-relaxed">
-                  “Our engineering team replaced a three-month contractor search
-                  with two scoped design-system bounties. Both milestones shipped
-                  on schedule and passed our contrast audit on the first review.”
+              <div className="p-6 sm:p-8 rounded-xl border border-zinc-800/80 bg-[#111115]">
+                <h3 className="font-display text-base font-semibold text-zinc-100">
+                  Illustrative Demo Data Notice
+                </h3>
+                <p className="text-sm text-zinc-400 mt-2.5 leading-relaxed">
+                  All opportunities, organizations, milestone budgets, case
+                  studies, and contributor profiles shown in this app are
+                  illustrative demo records stored locally. No live job listings,
+                  verified clients, escrow, or financial transactions are
+                  executed.
                 </p>
-                <footer className="mt-5 pt-4 border-t border-zinc-800/80 text-xs text-zinc-400">
-                  <span className="font-medium text-zinc-200">
-                    Marcus Vance
-                  </span>
-                  <span className="mx-2 text-zinc-600" aria-hidden="true">
-                    ·
-                  </span>
-                  <span>VP of Product Engineering, Vektor Cloud</span>
-                </footer>
-              </blockquote>
+              </div>
             </div>
           </div>
         </section>
@@ -479,7 +473,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
       {/* Quiet Footer */}
       <footer className="border-t border-zinc-800/80 py-8">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-zinc-500">
-          <span>Skill2Earn 3.0 · Verified Skill-to-Contract Workspace</span>
+          <span>Skill2Earn 3.0 · Illustrative Demo Workspace</span>
           <div className="flex flex-wrap items-center gap-5">
             <button
               type="button"

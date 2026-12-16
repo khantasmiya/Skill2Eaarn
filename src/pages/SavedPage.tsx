@@ -91,8 +91,8 @@ export function SavedPage({
             No saved opportunities yet
           </h2>
           <p className="text-sm text-zinc-400 mt-1.5 max-w-md mx-auto">
-            Bookmark open sprints in Discover Opportunities to compare budgets,
-            jot down proposal notes, and apply when ready.
+            Bookmark illustrative sample briefs in Discover Opportunities to
+            compare budgets and save local notes.
           </p>
           <button
             type="button"

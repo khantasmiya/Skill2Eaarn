@@ -55,11 +55,11 @@ export function DashboardPage({
   const recommendedOpps = opportunities.slice(0, 3);
 
   const renderStatus = (status: EngagementMilestone['status']) => {
-    if (status === 'Paid') {
+    if (status === 'Demo Complete') {
       return (
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400">
           <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-          Paid
+          Demo Complete
         </span>
       );
     }
@@ -84,15 +84,20 @@ export function DashboardPage({
 
   return (
     <div className="space-y-8">
+      <div className="px-4 py-2.5 rounded-lg border border-zinc-800/80 bg-[#111115] text-xs text-zinc-400">
+        Illustrative demo data — sample sprint budgets, milestones, and client
+        names are for UI demonstration only.
+      </div>
+
       {/* 4-Column KPI Summary Strip */}
       <section aria-label="Workspace summary metrics">
         <div className="grid grid-cols-2 lg:grid-cols-4 border border-zinc-800/80 rounded-xl bg-[#111115] divide-y lg:divide-y-0 lg:divide-x divide-zinc-800/80">
           <div className="p-5">
-            <div className="text-xs text-zinc-400">Pipeline & Earnings</div>
+            <div className="text-xs text-zinc-400">Sample Milestone Budgets</div>
             <div className="font-mono text-2xl font-semibold text-zinc-100 mt-1.5 tabular-nums">
               {formatCurrency(paidOrActiveTotal)}
             </div>
-            <div className="text-xs text-zinc-500 mt-1">4 scheduled milestones</div>
+            <div className="text-xs text-zinc-500 mt-1">4 demo milestones</div>
           </div>
           <div className="p-5">
             <div className="text-xs text-zinc-400">Active Deliverables</div>
@@ -125,10 +130,11 @@ export function DashboardPage({
         <div className="px-6 py-4 border-b border-zinc-800/80 flex items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-base font-semibold text-zinc-100">
-              Active Engagements & Milestones
+              Sample Engagements &amp; Milestones (Demo Data)
             </h2>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Submit completed sprint deliverables for client milestone approval.
+              Preview local milestone state transitions on illustrative sprint
+              entries.
             </p>
           </div>
           <button
@@ -136,7 +142,7 @@ export function DashboardPage({
             onClick={() => onNavigate('discover')}
             className="text-xs font-medium text-violet-400 hover:text-violet-300 whitespace-nowrap shrink-0"
           >
-            Find new contracts
+            Browse demo feed
           </button>
         </div>
 
@@ -144,11 +150,11 @@ export function DashboardPage({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-zinc-800/80 text-xs font-medium text-zinc-400 bg-[#0D0D11]">
-                <th className="px-6 py-3">Project & Client</th>
+                <th className="px-6 py-3">Sample Project &amp; Org</th>
                 <th className="px-6 py-3">Milestone</th>
-                <th className="px-6 py-3">Due</th>
+                <th className="px-6 py-3">Target Date</th>
                 <th className="px-6 py-3">Status</th>
-                <th className="px-6 py-3 text-right">Payout</th>
+                <th className="px-6 py-3 text-right">Sample Budget</th>
                 <th className="px-6 py-3 text-right">Action</th>
               </tr>
             </thead>
@@ -189,9 +195,9 @@ export function DashboardPage({
                     ) : (
                       <span className="text-xs text-zinc-500">
                         {item.status === 'In Review'
-                          ? 'Awaiting client'
-                          : item.status === 'Paid'
-                          ? 'Settled'
+                          ? 'In review (demo)'
+                          : item.status === 'Demo Complete'
+                          ? 'Completed (demo)'
                           : 'Upcoming'}
                       </span>
                     )}

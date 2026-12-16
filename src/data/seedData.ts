@@ -54,15 +54,15 @@ export const SEED_OPPORTUNITIES: Opportunity[] = [
   },
   {
     id: 'opp-3',
-    title: 'Milestone Escrow Settlement Contract Review',
-    client: 'Kestrel Protocol',
+    title: 'Milestone Vault Settlement Contract Review',
+    client: 'Kestrel Protocol (Sample)',
     category: 'Smart Contracts',
     budgetUsd: 9200,
     durationWeeks: 3,
     location: 'Remote (Async)',
     postedDaysAgo: 1,
     summary:
-      'Audit and harden an EVM milestone-escrow contract suite supporting partial releases, dispute time-locks, and deterministic fee routing.',
+      'Audit and harden an EVM milestone-vault contract suite supporting partial releases, dispute time-locks, and deterministic fee routing.',
     deliverables: [
       'Comprehensive threat model and edge-case test suite',
       'Gas optimization report with before/after benchmarks',
@@ -165,7 +165,7 @@ export const SEED_ENGAGEMENTS: EngagementMilestone[] = [
     milestoneName: 'Milestone 1: Schema Parser & Type Safety',
     dueDate: 'Dec 04, 2026',
     payoutUsd: 3600,
-    status: 'Paid',
+    status: 'Demo Complete',
   },
 ];
 
@@ -228,7 +228,7 @@ export const SEED_LEARNING_TRACKS: LearningTrack[] = [
         durationMinutes: 20,
         summary:
           'Calibrate obsidian backgrounds, hairline borders, and focused violet accents without muddy gray layering.',
-        deliverable: 'Create a 5-step dark surface palette with verified contrast ratios.',
+        deliverable: 'Create a 5-step dark surface palette with documented contrast ratios.',
       },
       {
         id: 'des-2',
@@ -255,7 +255,7 @@ export const SEED_LEARNING_TRACKS: LearningTrack[] = [
     level: 'Advanced',
     instructor: 'Devon Mercer',
     summary:
-      'Design, test, and audit deterministic payout escrow contracts with invariant fuzzing and clear threat documentation.',
+      'Design, test, and document deterministic milestone-release contracts with invariant fuzzing.',
     lessons: [
       {
         id: 'sec-1',
@@ -345,43 +345,43 @@ export const SEED_PROFILE: UserProfile = {
   experience: [
     {
       id: 'exp-1',
-      role: 'Independent Product Engineer',
-      company: 'Skill2Earn Verified Network',
+      role: 'Independent Product Engineer (Sample)',
+      company: 'Illustrative Contract Portfolio',
       period: '2025 — Present',
       summary:
-        'Delivered 11 fixed-scope engineering and design system sprints across fintech and developer tooling clients with a 100% on-time milestone approval record.',
+        'Sample work history entry demonstrating how engineering and design-system sprint experience appears in Skill2Earn 3.0.',
     },
     {
       id: 'exp-2',
-      role: 'Staff Frontend Engineer',
-      company: 'Latticework Cloud',
+      role: 'Staff Frontend Engineer (Sample)',
+      company: 'Latticework Cloud (Demo)',
       period: '2022 — 2025',
       summary:
-        'Led core workspace architecture and internal UI component library used by 18 product squads.',
+        'Illustrative team experience leading workspace architecture and internal UI component libraries.',
     },
   ],
   credentials: [
     {
       id: 'cred-1',
-      title: 'Production TypeScript Systems',
+      title: 'Production TypeScript Systems (Demo Track)',
       issuer: 'Skill2Earn Learning Studio',
-      issuedDate: 'Nov 2026',
+      issuedDate: 'Sample Record',
     },
     {
       id: 'cred-2',
-      title: 'WCAG 2.2 Accessibility Specialist',
-      issuer: 'W3C / IAAP Verified',
-      issuedDate: 'Aug 2026',
+      title: 'WCAG 2.2 Accessibility Study (Demo)',
+      issuer: 'Skill2Earn Sample Credential',
+      issuedDate: 'Sample Record',
     },
   ],
 };
 
 export const SEED_SETTINGS: WorkspaceSettings = {
   fullName: 'Maya Lin',
-  email: 'maya.lin@skill2earn.io',
+  email: 'maya.lin@example.com',
   timezone: 'America/Los_Angeles (UTC-8)',
   payoutMethod: 'ACH Bank Transfer',
-  payoutDestination: 'Mercury Checking •••• 4821',
+  payoutDestination: 'Demo Account (Not Connected)',
   autoWithdrawThreshold: 1000,
   notifyNewMatches: true,
   notifyMilestoneUpdates: true,

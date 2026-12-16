@@ -1,6 +1,19 @@
+import { spawn } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 export const PARAM_EMBEDDINGS_ENDPOINT =
   'https://api-3cf4b59f.bharatgen.com/v1/embeddings';
 export const PARAM_EMBEDDING_MODEL = 'param2-embedding';
+export const MAX_TEXT_LENGTH = 4000;
+export const MAX_CANDIDATES = 30;
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const NUMPY_SCRIPT_PATH = path.resolve(
+  __dirname,
+  '../../scripts/cosine_similarity.py'
+);
 
 export interface ParamEmbeddingResponse {
   data?: Array<{
@@ -21,6 +34,8 @@ export interface RankedMatchResult {
   matchPercent: number;
 }
 
+export type SimilarityEngine = 'numpy' | 'float64-cosine';
+
 /**
  * Generates an embedding vector using the official BharatGen Param 2 API format.
  */
@@ -32,6 +47,11 @@ export async function generateParamEmbedding(
   const trimmed = inputText.trim();
   if (!trimmed) {
     throw new Error('Embedding input text cannot be empty.');
+  }
+  if (trimmed.length > MAX_TEXT_LENGTH) {
+    throw new Error(
+      `Embedding input exceeds maximum length of ${MAX_TEXT_LENGTH} characters.`
+    );
   }
   if (!apiKey.trim()) {
     throw new Error('PARAM_API_KEY is not configured.');
@@ -47,6 +67,7 @@ export async function generateParamEmbedding(
       model: PARAM_EMBEDDING_MODEL,
       input: trimmed,
     }),
+    signal: AbortSignal.timeout(30000),
   });
 
   if (!response.ok) {
@@ -60,10 +81,41 @@ export async function generateParamEmbedding(
 
   const payload = (await response.json()) as ParamEmbeddingResponse;
   const vector = payload?.data?.[0]?.embedding;
-  if (!Array.isArray(vector) || vector.length === 0) {
-    throw new Error('Param 2 response did not include an embedding vector.');
+  if (
+    !Array.isArray(vector) ||
+    vector.length === 0 ||
+    !vector.every((v) => typeof v === 'number' && Number.isFinite(v))
+  ) {
+    throw new Error(
+      'Param 2 response did not include a valid numeric embedding vector.'
+    );
   }
   return vector;
+}
+
+export async function mapWithConcurrency<T, R>(
+  items: T[],
+  concurrency: number,
+  worker: (item: T, index: number) => Promise<R>
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let nextIndex = 0;
+  const workerCount = Math.max(1, Math.min(concurrency, items.length));
+
+  await Promise.all(
+    Array.from({ length: workerCount }, async () => {
+      while (true) {
+        const current = nextIndex;
+        nextIndex += 1;
+        if (current >= items.length) {
+          return;
+        }
+        results[current] = await worker(items[current], current);
+      }
+    })
+  );
+
+  return results;
 }
 
 /**
@@ -99,8 +151,17 @@ export function rankByCosineSimilarity(
   queryEmbedding: number[],
   candidates: Array<{ id: string; embedding: number[] }>
 ): RankedMatchResult[] {
+  if (queryEmbedding.length === 0) {
+    throw new Error('Query embedding vector cannot be empty.');
+  }
+
   return candidates
     .map((candidate) => {
+      if (candidate.embedding.length !== queryEmbedding.length) {
+        throw new Error(
+          `Embedding dimension mismatch for candidate "${candidate.id}": expected ${queryEmbedding.length}, received ${candidate.embedding.length}.`
+        );
+      }
       const similarity = cosineSimilarity(queryEmbedding, candidate.embedding);
       const clamped = Math.max(0, Math.min(1, similarity));
       return {
@@ -110,4 +171,74 @@ export function rankByCosineSimilarity(
       };
     })
     .sort((a, b) => b.similarity - a.similarity);
+}
+
+/**
+ * Executes scripts/cosine_similarity.py with NumPy when Python+NumPy is installed;
+ * falls back to exact IEEE-754 Float64Array cosine similarity if NumPy is unavailable.
+ */
+export async function rankWithNumpyOrFallback(
+  queryEmbedding: number[],
+  candidates: Array<{ id: string; embedding: number[] }>,
+  scriptPath: string = NUMPY_SCRIPT_PATH
+): Promise<{ results: RankedMatchResult[]; similarityEngine: SimilarityEngine }> {
+  // Validate dimensions first so both engines behave identically on invalid input.
+  const fallbackResults = rankByCosineSimilarity(queryEmbedding, candidates);
+
+  try {
+    const numpyResults = await new Promise<RankedMatchResult[]>(
+      (resolve, reject) => {
+        const child = spawn('python3', [scriptPath], {
+          stdio: ['pipe', 'pipe', 'pipe'],
+          shell: false,
+        });
+
+        let stdout = '';
+        let stderr = '';
+        const timer = setTimeout(() => {
+          child.kill('SIGKILL');
+          reject(new Error('NumPy ranking timed out'));
+        }, 5000);
+
+        child.stdout.on('data', (chunk) => {
+          stdout += String(chunk);
+        });
+        child.stderr.on('data', (chunk) => {
+          stderr += String(chunk);
+        });
+        child.on('error', (err) => {
+          clearTimeout(timer);
+          reject(err);
+        });
+        child.stdin.on('error', (err) => {
+          clearTimeout(timer);
+          reject(err);
+        });
+        child.on('close', (code) => {
+          clearTimeout(timer);
+          if (code !== 0) {
+            reject(new Error(stderr || `Python exited with code ${code}`));
+            return;
+          }
+          try {
+            const parsed = JSON.parse(stdout) as RankedMatchResult[];
+            if (!Array.isArray(parsed)) {
+              reject(new Error('Invalid NumPy output format'));
+              return;
+            }
+            resolve(parsed);
+          } catch (parseErr) {
+            reject(parseErr);
+          }
+        });
+
+        child.stdin.write(JSON.stringify({ queryEmbedding, candidates }));
+        child.stdin.end();
+      }
+    );
+
+    return { results: numpyResults, similarityEngine: 'numpy' };
+  } catch {
+    return { results: fallbackResults, similarityEngine: 'float64-cosine' };
+  }
 }

@@ -52,7 +52,7 @@ export function SettingsPage({
       >
         {[
           { id: 'account', label: 'Account' },
-          { id: 'payouts', label: 'Payouts & Escrow' },
+          { id: 'payouts', label: 'Payout Preferences (Demo)' },
           { id: 'notifications', label: 'Notifications' },
           { id: 'workspace', label: 'Workspace' },
         ].map((tab) => {
@@ -87,7 +87,7 @@ export function SettingsPage({
                 Account Identity
               </h2>
               <p className="text-xs text-zinc-400 mt-1">
-                Used across milestone contracts and client proposals.
+                Stored locally in browser state for workspace preview.
               </p>
             </div>
 
@@ -165,10 +165,11 @@ export function SettingsPage({
           <div className="space-y-5">
             <div>
               <h2 className="font-display text-base font-semibold text-zinc-100">
-                Payouts & Settlement Rail
+                Payout Preferences (Demo Only)
               </h2>
               <p className="text-xs text-zinc-400 mt-1">
-                Configure how approved milestone escrow funds are settled.
+                Sample UI preferences stored locally. No live banking, wallet,
+                or escrow transactions are connected.
               </p>
             </div>
 
@@ -256,18 +257,18 @@ export function SettingsPage({
             {[
               {
                 key: 'notifyNewMatches' as const,
-                title: 'New high-match opportunity alerts',
-                desc: 'Notify when new fixed-scope sprints match your verified stack.',
+                title: 'New semantic match preference (Demo)',
+                desc: 'Local UI toggle for high-similarity demo opportunity alerts.',
               },
               {
                 key: 'notifyMilestoneUpdates' as const,
-                title: 'Milestone review & payout releases',
-                desc: 'Receive immediate confirmation when clients approve submitted work.',
+                title: 'Milestone status preference (Demo)',
+                desc: 'Local UI toggle for sample milestone state changes.',
               },
               {
                 key: 'notifyWeeklyDigest' as const,
-                title: 'Weekly studio & market summary',
-                desc: 'Monday summary of top open bounties and new learning tracks.',
+                title: 'Weekly studio summary preference (Demo)',
+                desc: 'Local UI toggle for sample learning track digests.',
               },
             ].map((item) => (
               <label
@@ -332,8 +333,8 @@ export function SettingsPage({
                   Public contributor directory visibility
                 </div>
                 <div className="text-xs text-zinc-400 mt-0.5">
-                  Allow vetted hiring teams to discover your profile and case
-                  studies.
+                  Toggle sample public visibility state in local workspace
+                  settings.
                 </div>
               </div>
               <input

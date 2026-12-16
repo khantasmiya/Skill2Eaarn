@@ -144,6 +144,11 @@ export function DiscoverPage({
 
   return (
     <div className="space-y-6">
+      <div className="px-4 py-2.5 rounded-lg border border-zinc-800/80 bg-[#111115] text-xs text-zinc-400">
+        Illustrative demo data — sample opportunity briefs below are for UI
+        preview and BharatGen Param 2 cosine-similarity matching only.
+      </div>
+
       {/* Search, Filter Tabs & Sort Bar */}
       <div className="p-4 sm:p-5 rounded-xl border border-zinc-800/80 bg-[#111115] space-y-4">
         <div className="flex flex-col md:flex-row gap-3">
@@ -226,8 +231,8 @@ export function DiscoverPage({
           </div>
 
           <span className="text-xs text-zinc-400 font-mono tabular-nums">
-            {visibleOpportunities.length} open{' '}
-            {visibleOpportunities.length === 1 ? 'bounty' : 'bounties'}
+            {visibleOpportunities.length} sample{' '}
+            {visibleOpportunities.length === 1 ? 'listing' : 'listings'}
           </span>
         </div>
 
@@ -419,11 +424,11 @@ export function DiscoverPage({
                   <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
                   <div>
                     <div className="text-sm font-medium text-zinc-100">
-                      Proposal submitted to {activeOpp.client}
+                      Demo proposal saved for {activeOpp.client}
                     </div>
                     <p className="text-xs text-zinc-400 mt-1">
-                      You will receive milestone notifications inside your
-                      Dashboard once the client reviews your brief.
+                      Saved locally in browser state for UI preview. No external
+                      application or transaction is submitted.
                     </p>
                   </div>
                 </div>
