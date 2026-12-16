@@ -1,0 +1,393 @@
+import React, { useState } from 'react';
+import { CheckCircle2 } from 'lucide-react';
+import { WorkspaceSettings } from '../types/app';
+import { validateEmail } from '../utils/workspaceLogic';
+
+interface SettingsPageProps {
+  settings: WorkspaceSettings;
+  onSaveSettings: (next: WorkspaceSettings) => void;
+  onResetDemoData: () => void;
+}
+
+type SettingsTab = 'account' | 'payouts' | 'notifications' | 'workspace';
+
+export function SettingsPage({
+  settings,
+  onSaveSettings,
+  onResetDemoData,
+}: SettingsPageProps) {
+  const [activeTab, setActiveTab] = useState<SettingsTab>('account');
+  const [draft, setDraft] = useState<WorkspaceSettings>(settings);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [savedBanner, setSavedBanner] = useState(false);
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!draft.fullName.trim()) {
+      setErrorMsg('Display name cannot be empty.');
+      return;
+    }
+    if (!validateEmail(draft.email)) {
+      setErrorMsg('Please enter a valid account email address.');
+      return;
+    }
+    if (!draft.payoutDestination.trim()) {
+      setErrorMsg('Payout destination account cannot be empty.');
+      return;
+    }
+
+    setErrorMsg('');
+    onSaveSettings(draft);
+    setSavedBanner(true);
+    window.setTimeout(() => setSavedBanner(false), 3000);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Sub-navigation Tabs */}
+      <div
+        className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#111115] border border-zinc-800/80 overflow-x-auto max-w-full"
+        role="tablist"
+        aria-label="Settings sections"
+      >
+        {[
+          { id: 'account', label: 'Account' },
+          { id: 'payouts', label: 'Payouts & Escrow' },
+          { id: 'notifications', label: 'Notifications' },
+          { id: 'workspace', label: 'Workspace' },
+        ].map((tab) => {
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveTab(tab.id as SettingsTab)}
+              className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                active
+                  ? 'bg-violet-600 text-white'
+                  : 'text-zinc-400 hover:text-zinc-100'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <form
+        onSubmit={handleSave}
+        className="rounded-xl border border-zinc-800/80 bg-[#111115] p-6 sm:p-8 max-w-3xl space-y-6"
+      >
+        {activeTab === 'account' && (
+          <div className="space-y-5">
+            <div>
+              <h2 className="font-display text-base font-semibold text-zinc-100">
+                Account Identity
+              </h2>
+              <p className="text-xs text-zinc-400 mt-1">
+                Used across milestone contracts and client proposals.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="set-name"
+                  className="block text-xs font-medium text-zinc-300 mb-1.5"
+                >
+                  Full Name
+                </label>
+                <input
+                  id="set-name"
+                  type="text"
+                  value={draft.fullName}
+                  onChange={(e) =>
+                    setDraft({ ...draft, fullName: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-violet-500"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="set-email"
+                  className="block text-xs font-medium text-zinc-300 mb-1.5"
+                >
+                  Primary Email
+                </label>
+                <input
+                  id="set-email"
+                  type="email"
+                  value={draft.email}
+                  onChange={(e) =>
+                    setDraft({ ...draft, email: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-violet-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="set-tz"
+                className="block text-xs font-medium text-zinc-300 mb-1.5"
+              >
+                Preferred Timezone
+              </label>
+              <select
+                id="set-tz"
+                value={draft.timezone}
+                onChange={(e) =>
+                  setDraft({ ...draft, timezone: e.target.value })
+                }
+                className="w-full sm:w-80 px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-violet-500"
+              >
+                <option value="America/Los_Angeles (UTC-8)">
+                  America/Los_Angeles (UTC-8)
+                </option>
+                <option value="America/New_York (UTC-5)">
+                  America/New_York (UTC-5)
+                </option>
+                <option value="Europe/London (UTC+0)">
+                  Europe/London (UTC+0)
+                </option>
+                <option value="Asia/Kolkata (UTC+5:30)">
+                  Asia/Kolkata (UTC+5:30)
+                </option>
+              </select>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'payouts' && (
+          <div className="space-y-5">
+            <div>
+              <h2 className="font-display text-base font-semibold text-zinc-100">
+                Payouts & Settlement Rail
+              </h2>
+              <p className="text-xs text-zinc-400 mt-1">
+                Configure how approved milestone escrow funds are settled.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="set-rail"
+                  className="block text-xs font-medium text-zinc-300 mb-1.5"
+                >
+                  Settlement Method
+                </label>
+                <select
+                  id="set-rail"
+                  value={draft.payoutMethod}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      payoutMethod: e.target
+                        .value as WorkspaceSettings['payoutMethod'],
+                    })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-violet-500"
+                >
+                  <option value="ACH Bank Transfer">ACH Bank Transfer</option>
+                  <option value="USDC Polygon">USDC Polygon</option>
+                  <option value="Wire Transfer">Wire Transfer</option>
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="set-threshold"
+                  className="block text-xs font-medium text-zinc-300 mb-1.5"
+                >
+                  Auto-Withdraw Threshold (USD)
+                </label>
+                <input
+                  id="set-threshold"
+                  type="number"
+                  min={100}
+                  step={100}
+                  value={draft.autoWithdrawThreshold}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      autoWithdrawThreshold: Number(e.target.value) || 100,
+                    })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm font-mono tabular-nums text-zinc-100 focus:outline-none focus:border-violet-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="set-dest"
+                className="block text-xs font-medium text-zinc-300 mb-1.5"
+              >
+                Destination Account / Wallet Label
+              </label>
+              <input
+                id="set-dest"
+                type="text"
+                value={draft.payoutDestination}
+                onChange={(e) =>
+                  setDraft({ ...draft, payoutDestination: e.target.value })
+                }
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-violet-500"
+              />
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'notifications' && (
+          <div className="space-y-4">
+            <div>
+              <h2 className="font-display text-base font-semibold text-zinc-100">
+                Notification Preferences
+              </h2>
+              <p className="text-xs text-zinc-400 mt-1">
+                Control email briefings and milestone status updates.
+              </p>
+            </div>
+
+            {[
+              {
+                key: 'notifyNewMatches' as const,
+                title: 'New high-match opportunity alerts',
+                desc: 'Notify when new fixed-scope sprints match your verified stack.',
+              },
+              {
+                key: 'notifyMilestoneUpdates' as const,
+                title: 'Milestone review & payout releases',
+                desc: 'Receive immediate confirmation when clients approve submitted work.',
+              },
+              {
+                key: 'notifyWeeklyDigest' as const,
+                title: 'Weekly studio & market summary',
+                desc: 'Monday summary of top open bounties and new learning tracks.',
+              },
+            ].map((item) => (
+              <label
+                key={item.key}
+                className="flex items-start justify-between gap-4 p-4 rounded-lg bg-[#09090B] border border-zinc-800/80 cursor-pointer"
+              >
+                <div>
+                  <div className="text-sm font-medium text-zinc-100">
+                    {item.title}
+                  </div>
+                  <div className="text-xs text-zinc-400 mt-0.5">
+                    {item.desc}
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={draft[item.key]}
+                  onChange={(e) =>
+                    setDraft({ ...draft, [item.key]: e.target.checked })
+                  }
+                  className="mt-1 w-4 h-4 accent-violet-600 rounded"
+                />
+              </label>
+            ))}
+          </div>
+        )}
+
+        {activeTab === 'workspace' && (
+          <div className="space-y-5">
+            <div>
+              <h2 className="font-display text-base font-semibold text-zinc-100">
+                Workspace Display & Data
+              </h2>
+              <p className="text-xs text-zinc-400 mt-1">
+                Adjust table density, public directory visibility, or restore
+                initial demo records.
+              </p>
+            </div>
+
+            <label className="flex items-start justify-between gap-4 p-4 rounded-lg bg-[#09090B] border border-zinc-800/80 cursor-pointer">
+              <div>
+                <div className="text-sm font-medium text-zinc-100">
+                  Compact data tables
+                </div>
+                <div className="text-xs text-zinc-400 mt-0.5">
+                  Use denser vertical row padding in Dashboard milestone tables.
+                </div>
+              </div>
+              <input
+                type="checkbox"
+                checked={draft.compactTables}
+                onChange={(e) =>
+                  setDraft({ ...draft, compactTables: e.target.checked })
+                }
+                className="mt-1 w-4 h-4 accent-violet-600 rounded"
+              />
+            </label>
+
+            <label className="flex items-start justify-between gap-4 p-4 rounded-lg bg-[#09090B] border border-zinc-800/80 cursor-pointer">
+              <div>
+                <div className="text-sm font-medium text-zinc-100">
+                  Public contributor directory visibility
+                </div>
+                <div className="text-xs text-zinc-400 mt-0.5">
+                  Allow vetted hiring teams to discover your profile and case
+                  studies.
+                </div>
+              </div>
+              <input
+                type="checkbox"
+                checked={draft.publicProfileVisible}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    publicProfileVisible: e.target.checked,
+                  })
+                }
+                className="mt-1 w-4 h-4 accent-violet-600 rounded"
+              />
+            </label>
+
+            <div className="pt-4 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div className="text-sm font-medium text-zinc-100">
+                  Restore Demo Workspace
+                </div>
+                <div className="text-xs text-zinc-400 mt-0.5">
+                  Resets saved items, completed studio lessons, and profile
+                  edits back to defaults.
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={onResetDemoData}
+                className="px-3.5 py-2 rounded-lg border border-zinc-700 hover:border-rose-500/50 text-xs font-medium text-zinc-200 hover:text-rose-300 transition-colors"
+              >
+                Reset Demo Data
+              </button>
+            </div>
+          </div>
+        )}
+
+        {errorMsg && <p className="text-xs text-rose-400">{errorMsg}</p>}
+
+        {savedBanner && (
+          <div className="px-3.5 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 inline-flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+            Settings saved successfully.
+          </div>
+        )}
+
+        <div className="pt-4 border-t border-zinc-800/80 flex justify-end">
+          <button
+            type="submit"
+            className="px-5 py-2.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium transition-colors"
+          >
+            Save Preferences
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

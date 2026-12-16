@@ -1,0 +1,6 @@
+{
+  "name": "Skill2Earn 3.0",
+  "description": "Turn verified engineering and design skills into paid contract bounties, curated learning sprints, and a proof-of-work portfolio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
