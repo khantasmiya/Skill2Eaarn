@@ -173,10 +173,40 @@ export function DiscoverPage({
         return;
       }
 
+      const embeddingDimension = Number(data.embeddingDimension);
+      if (!Number.isInteger(embeddingDimension) || embeddingDimension <= 0) {
+        setMatchScores({});
+        setMatchRanks({});
+        setSmartMatchMeta(null);
+        setMatchError(
+          'SmartMatch response did not report a valid positive embedding dimension.'
+        );
+        return;
+      }
+
+      if (
+        !Array.isArray(data.results) ||
+        !data.results.every(
+          (item: { id?: unknown; similarity?: unknown }) =>
+            item &&
+            typeof item.id === 'string' &&
+            typeof item.similarity === 'number' &&
+            Number.isFinite(item.similarity)
+        )
+      ) {
+        setMatchScores({});
+        setMatchRanks({});
+        setSmartMatchMeta(null);
+        setMatchError(
+          'SmartMatch response contained invalid cosine similarity entries.'
+        );
+        return;
+      }
+
       const nextScores: Record<string, number> = {};
       const nextRanks: Record<string, number> = {};
-      (data.results || []).forEach(
-        (item: { id: string; similarity: number }, index: number) => {
+      (data.results as Array<{ id: string; similarity: number }>).forEach(
+        (item, index) => {
           nextScores[item.id] = item.similarity;
           nextRanks[item.id] = index + 1;
         }
@@ -187,7 +217,7 @@ export function DiscoverPage({
       setSmartMatchMeta({
         queryText: data.queryText || trimmed,
         model: data.model || 'param2-embedding',
-        embeddingDimension: Number(data.embeddingDimension) || 0,
+        embeddingDimension,
         similarityEngine: 'numpy',
       });
     } catch {
@@ -322,8 +352,8 @@ export function DiscoverPage({
           <div className="p-4 rounded-lg border border-violet-500/30 bg-[#09090B] space-y-2 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-medium text-violet-300">
-                SmartMatch Active · Cosine similarity measures vector alignment
-                (not accuracy or probability)
+                SmartMatch Active · Raw cosine similarity scores measure vector
+                alignment (not accuracy or probability)
               </span>
               <span className="font-mono text-zinc-400">
                 Model: {smartMatchMeta.model} · Dim:{' '}
@@ -535,7 +565,7 @@ export function DiscoverPage({
                     </span>
                     {typeof similarity === 'number' && (
                       <span className="text-xs font-mono text-violet-400 tabular-nums">
-                        #{rank} · Cosine: {similarity.toFixed(4)}
+                        #{rank} · Cosine Similarity: {similarity.toFixed(4)}
                       </span>
                     )}
                   </div>

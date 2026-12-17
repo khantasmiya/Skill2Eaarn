@@ -8,6 +8,7 @@ import {
   NumpyUnavailableError,
   PARAM_EMBEDDING_MODEL,
   rankWithNumpy,
+  validateRankingVectors,
 } from './paramEmbeddings.ts';
 import type {
   MatchCandidateInput,
@@ -173,12 +174,15 @@ export function createApiRouter(deps: ApiRouterDeps = {}): Router {
       );
       const [queryEmbedding, ...candidateEmbeddings] = vectors;
 
+      const mappedCandidates = candidates.map((c, idx) => ({
+        id: c.id,
+        embedding: candidateEmbeddings[idx],
+      }));
+      validateRankingVectors(queryEmbedding, mappedCandidates);
+
       const { results, similarityEngine } = await rankImpl(
         queryEmbedding,
-        candidates.map((c, idx) => ({
-          id: c.id,
-          embedding: candidateEmbeddings[idx],
-        }))
+        mappedCandidates
       );
 
       res.json({

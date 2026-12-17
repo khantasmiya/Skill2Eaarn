@@ -61,7 +61,7 @@ Candidates are sorted strictly in descending order of cosine similarity. Scores 
 
 ## Known Limitations
 
-- **Python NumPy Requirement:** `requirements.txt` specifies `numpy>=1.26.0` for `scripts/cosine_similarity.py`. Because JavaScript cosine similarity fallbacks are disabled, SmartMatch (`POST /api/match`) requires Python 3 + `numpy` in the runtime environment and returns HTTP `503` (`similarityEngine: null`) when `numpy` is missing.
+- **Python NumPy Requirement:** `requirements.txt` specifies `numpy>=1.26.0,<3.0.0` for `scripts/cosine_similarity.py`, and `package.json` includes a `postinstall` (`npm run setup:python`) hook that runs `pip install -r requirements.txt` automatically when `pip` is available. Because JavaScript cosine similarity fallbacks are disabled, SmartMatch (`POST /api/match`) requires Python 3 + `numpy` in the runtime environment and returns HTTP `503` (`similarityEngine: null`) when `numpy` is missing.
 - **No External Persistence:** User edits (saved briefs, notes, completed studio lessons, profile, and settings) persist only in browser `localStorage` (`skill2earn_workspace_v4`).
 - **Live Key Required for SmartMatch:** If `PARAM_API_KEY` is unset, `POST /api/match` returns `{ configured: false, similarityEngine: null, results: [] }` with an explicit configuration message and never generates fake AI scores.
 
@@ -76,11 +76,11 @@ Candidates are sorted strictly in descending order of cosine similarity. Scores 
 
 ### Setup
 
-1. Install Node dependencies:
+1. Install Node dependencies (also invokes `postinstall` to install `requirements.txt` when `pip` is available):
    ```bash
    npm install
    ```
-2. Install Python dependencies (required for NumPy cosine similarity):
+2. Or install Python dependencies directly:
    ```bash
    pip install -r requirements.txt
    ```

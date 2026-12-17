@@ -70,8 +70,18 @@ test('generateParamEmbedding rejects empty, oversized, or non-200 responses', as
   );
 });
 
-test('validateRankingVectors rejects empty query vectors and dimension mismatches', () => {
-  assert.throws(() => validateRankingVectors([], []), /cannot be empty/i);
+test('validateRankingVectors rejects empty, non-finite, and dimension-mismatched vectors', () => {
+  assert.throws(() => validateRankingVectors([], []), /non-empty array/i);
+  assert.throws(
+    () =>
+      validateRankingVectors([1, Number.NaN, 0], [{ id: 'a', embedding: [1, 0, 0] }]),
+    /finite numbers/i
+  );
+  assert.throws(
+    () =>
+      validateRankingVectors([1, 0, 0], [{ id: 'bad', embedding: [1, Number.POSITIVE_INFINITY, 0] }]),
+    /non-finite/i
+  );
   assert.throws(
     () =>
       validateRankingVectors([1, 0, 0], [{ id: 'bad', embedding: [1, 0] }]),
@@ -176,7 +186,44 @@ test('API routes enforce input validation, unconfigured handling, NumPy 503 erro
     }
   );
 
-  // Configured key + validation + NumPy matching behavior
+  // Inconsistent upstream dimensions rejected with HTTP 502 before ranking
+  await withTestServer(
+    {
+      getApiKey: () => 'test-secret-key',
+      fetchImpl: (async (_url: string | URL | Request, init?: RequestInit) => {
+        const parsed = JSON.parse(String(init?.body ?? '{}')) as { input: string };
+        const embedding = parsed.input.includes('TypeScript')
+          ? [1, 0, 0]
+          : [0, 1];
+        return new Response(
+          JSON.stringify({ data: [{ embedding, index: 0 }], model: 'param2-embedding' }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }) as typeof fetch,
+      rankImpl: async () => {
+        throw new Error('rankImpl should not be called on dimension mismatch');
+      },
+    },
+    async (baseUrl) => {
+      const mismatchRes = await fetch(`${baseUrl}/api/match`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          queryText: 'TypeScript Engineer',
+          candidates: [{ id: 'opp-design', text: 'Visual Branding' }],
+        }),
+      });
+      assert.equal(mismatchRes.status, 502);
+      const errBody = (await mismatchRes.json()) as {
+        error: string;
+        similarityEngine: null;
+      };
+      assert.match(errBody.error, /dimension mismatch/i);
+      assert.equal(errBody.similarityEngine, null);
+    }
+  );
+
+  // Configured key + validation + NumPy matching behavior (no matchPercent)
   await withTestServer(
     {
       getApiKey: () => 'test-secret-key',
@@ -184,8 +231,8 @@ test('API routes enforce input validation, unconfigured handling, NumPy 503 erro
       rankImpl: async (_query, candidates) => ({
         similarityEngine: 'numpy',
         results: [
-          { id: candidates[1].id, similarity: 1, matchPercent: 100 },
-          { id: candidates[0].id, similarity: 0, matchPercent: 0 },
+          { id: candidates[1].id, similarity: 1 },
+          { id: candidates[0].id, similarity: 0 },
         ],
       }),
     },
@@ -222,7 +269,7 @@ test('API routes enforce input validation, unconfigured handling, NumPy 503 erro
         queryText: string;
         embeddingDimension: number;
         similarityEngine: string;
-        results: Array<{ id: string; matchPercent: number }>;
+        results: Array<{ id: string; similarity: number }>;
       };
       assert.equal(body.configured, true);
       assert.equal(body.model, 'param2-embedding');
@@ -230,9 +277,11 @@ test('API routes enforce input validation, unconfigured handling, NumPy 503 erro
       assert.equal(body.embeddingDimension, 3);
       assert.equal(body.similarityEngine, 'numpy');
       assert.equal(body.results[0].id, 'opp-ts');
-      assert.equal(body.results[0].matchPercent, 100);
+      assert.equal(body.results[0].similarity, 1);
+      assert.equal('matchPercent' in body.results[0], false);
       assert.equal(body.results[1].id, 'opp-design');
-      assert.equal(body.results[1].matchPercent, 0);
+      assert.equal(body.results[1].similarity, 0);
+      assert.equal('matchPercent' in body.results[1], false);
     }
   );
 });
@@ -248,7 +297,7 @@ test('rankWithNumpy pipes 4096-dim vectors to Python script cleanly and throws N
       [
         'import json, sys',
         'payload = json.loads(sys.stdin.read())',
-        'out = [{"id": c["id"], "similarity": 0.9 if c["id"] == "cand-3" else 0.1, "matchPercent": 90 if c["id"] == "cand-3" else 10} for c in payload["candidates"]]',
+        'out = [{"id": c["id"], "similarity": 0.9 if c["id"] == "cand-3" else 0.1} for c in payload["candidates"]]',
         'out.sort(key=lambda r: r["similarity"], reverse=True)',
         'print(json.dumps(out))',
       ].join('\n'),
@@ -287,3 +336,24 @@ test('rankWithNumpy pipes 4096-dim vectors to Python script cleanly and throws N
     await fs.rm(tempDir, { recursive: true, force: true });
   }
 });
+
+test('rankWithNumpy executes real scripts/cosine_similarity.py using NumPy', async () => {
+  const { results, similarityEngine } = await rankWithNumpy(
+    [1, 0, 0],
+    [
+      { id: 'orthogonal', embedding: [0, 1, 0] },
+      { id: 'aligned', embedding: [2, 0, 0] },
+      { id: 'opposite', embedding: [-1, 0, 0] },
+    ]
+  );
+
+  assert.equal(similarityEngine, 'numpy');
+  assert.deepEqual(
+    results.map((r) => r.id),
+    ['aligned', 'orthogonal', 'opposite']
+  );
+  assert.ok(Math.abs(results[0].similarity - 1) < 1e-6);
+  assert.ok(Math.abs(results[1].similarity - 0) < 1e-6);
+  assert.ok(Math.abs(results[2].similarity - -1) < 1e-6);
+});
+

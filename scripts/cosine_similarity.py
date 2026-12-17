@@ -14,16 +14,26 @@ def cosine_similarity(vec_a: np.ndarray, vec_b: np.ndarray) -> float:
 
 def rank_candidates(query_embedding: list[float], candidates: list[dict]) -> list[dict]:
     query_vec = np.asarray(query_embedding, dtype=np.float64)
+    if query_vec.ndim != 1 or query_vec.size == 0 or not np.all(np.isfinite(query_vec)):
+        raise ValueError("Query embedding must be a non-empty 1D finite numeric vector.")
+
     results = []
     for item in candidates:
         cand_vec = np.asarray(item["embedding"], dtype=np.float64)
+        if (
+            cand_vec.ndim != 1
+            or cand_vec.shape != query_vec.shape
+            or not np.all(np.isfinite(cand_vec))
+        ):
+            raise ValueError(
+                f"Embedding dimension mismatch for candidate '{item.get('id', 'unknown')}': "
+                f"expected {query_vec.shape}, received {cand_vec.shape}."
+            )
         sim = cosine_similarity(query_vec, cand_vec)
-        clamped = max(0.0, min(1.0, sim))
         results.append(
             {
                 "id": item["id"],
                 "similarity": round(sim, 4),
-                "matchPercent": int(round(clamped * 100)),
             }
         )
     results.sort(key=lambda r: r["similarity"], reverse=True)

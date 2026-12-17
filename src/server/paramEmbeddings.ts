@@ -31,7 +31,6 @@ export interface MatchCandidateInput {
 export interface RankedMatchResult {
   id: string;
   similarity: number;
-  matchPercent: number;
 }
 
 export type SimilarityEngine = 'numpy';
@@ -129,10 +128,26 @@ export function validateRankingVectors(
   queryEmbedding: number[],
   candidates: Array<{ id: string; embedding: number[] }>
 ): void {
-  if (queryEmbedding.length === 0) {
-    throw new Error('Query embedding vector cannot be empty.');
+  if (
+    !Array.isArray(queryEmbedding) ||
+    queryEmbedding.length === 0 ||
+    !queryEmbedding.every((v) => typeof v === 'number' && Number.isFinite(v))
+  ) {
+    throw new Error(
+      'Query embedding vector must be a non-empty array of finite numbers.'
+    );
   }
   for (const candidate of candidates) {
+    if (
+      !Array.isArray(candidate.embedding) ||
+      !candidate.embedding.every(
+        (v) => typeof v === 'number' && Number.isFinite(v)
+      )
+    ) {
+      throw new Error(
+        `Embedding vector for candidate "${candidate.id}" contains invalid or non-finite values.`
+      );
+    }
     if (candidate.embedding.length !== queryEmbedding.length) {
       throw new Error(
         `Embedding dimension mismatch for candidate "${candidate.id}": expected ${queryEmbedding.length}, received ${candidate.embedding.length}.`
@@ -221,9 +236,7 @@ export async function rankWithNumpy(
                 item &&
                 typeof item.id === 'string' &&
                 typeof item.similarity === 'number' &&
-                Number.isFinite(item.similarity) &&
-                typeof item.matchPercent === 'number' &&
-                Number.isFinite(item.matchPercent)
+                Number.isFinite(item.similarity)
             )
           ) {
             settled = true;
