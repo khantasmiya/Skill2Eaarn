@@ -44,7 +44,7 @@ Skill2Earn 3.0 uses **one AI model only**: BharatGen `param2-embedding`. There a
    - Makes **1** `param2-embedding` call for `input` and returns `{ model: "param2-embedding", dimensions, embedding }`.
 2. **`POST /api/match` (`src/server/apiRouter.ts` -> `generateParamEmbedding`):**
    - Triggered when the user clicks **Run SmartMatch** in `Discover Opportunities`.
-   - Validates `queryText` (non-empty string, max `4,000` chars) and `candidates` (`1–30` `{ id, text }` items, max `4,000` chars each).
+   - Validates `queryText` (non-empty string, max `4,000` chars) and `candidates` (`1–30` `{ id, text }` items including title, category, skill level, location, summary, deliverables, and required skills, max `4,000` chars each).
    - Makes **1** `param2-embedding` call for the user's `queryText` and **1** `param2-embedding` call per uncached candidate opportunity brief (bounded concurrency `4`, 30s timeout per call, in-memory process vector cache up to `200` unique texts).
    - Ranks vectors exclusively via `scripts/cosine_similarity.py` (`numpy`), returning `{ configured: true, model: "param2-embedding", queryText, embeddingDimension, similarityEngine: "numpy", results }` with raw cosine similarity scores (`-1.0` to `1.0` rounded to 4 decimals) only when NumPy executes successfully. Returns HTTP `503` with `similarityEngine: null` if Python/NumPy is unavailable.
 3. **`GET /api/health`:** Returns `{ ok: true, paramConfigured: boolean, model: "param2-embedding" }` without making an upstream model call.
@@ -55,14 +55,14 @@ Given query vector $\mathbf{q}$ and candidate vector $\mathbf{c}$ returned by `p
 
 $$\text{cosine\_similarity}(\mathbf{q}, \mathbf{c}) = \frac{\mathbf{q} \cdot \mathbf{c}}{\|\mathbf{q}\|_2 \, \|\mathbf{c}\|_2}$$
 
-Candidates are sorted strictly in descending order of cosine similarity. Scores reflect geometric alignment between `param2-embedding` vectors and are **never** presented or interpreted as accuracy, confidence, or probability.
+Candidates are sorted strictly in descending order of cosine similarity when `SmartMatch Cosine Similarity` sorting is active (and users can switch to manual INR budget, recency, or duration sorting while keeping raw cosine similarity scores displayed). Scores reflect geometric alignment between `param2-embedding` vectors and are **never** presented or interpreted as accuracy, confidence, or probability.
 
 ---
 
 ## Known Limitations
 
 - **Python NumPy Requirement:** `requirements.txt` specifies `numpy>=1.26.0,<3.0.0` for `scripts/cosine_similarity.py`, and `package.json` includes a `postinstall` (`npm run setup:python`) hook that runs `pip install -r requirements.txt` automatically when `pip` is available. Because JavaScript cosine similarity fallbacks are disabled, SmartMatch (`POST /api/match`) requires Python 3 + `numpy` in the runtime environment and returns HTTP `503` (`similarityEngine: null`) when `numpy` is missing.
-- **No External Persistence:** User edits (saved briefs, notes, completed studio lessons, profile, and settings) persist only in browser `localStorage` (`skill2earn_workspace_v4`).
+- **Demo Catalog & Workspace Persistence:** Opportunity listings (`src/data/seedData.ts`) remain fictional demo fixtures. Signed-out demo mode persists workspace edits and proposal drafts in browser `localStorage` (`skill2earn_workspace_v4`), while authenticated users sync workspace state (`users/{uid}/workspace/state`) via Firebase Authentication and Cloud Firestore.
 - **Live Key Required for SmartMatch:** If `PARAM_API_KEY` is unset, `POST /api/match` returns `{ configured: false, similarityEngine: null, results: [] }` with an explicit configuration message and never generates fake AI scores.
 
 ---

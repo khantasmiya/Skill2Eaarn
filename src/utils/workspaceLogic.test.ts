@@ -40,7 +40,7 @@ test('filterAndSortOpportunities filters by category, skill level, and search qu
   assert.equal(gstSearch[0].id, 'opp-1');
 });
 
-test('filterAndSortOpportunities sorts highest INR budget and shortest duration', () => {
+test('filterAndSortOpportunities sorts highest/lowest INR budget, shortest duration, and SmartMatch relevance', () => {
   const byHighest = filterAndSortOpportunities(
     SEED_OPPORTUNITIES,
     '',
@@ -49,6 +49,15 @@ test('filterAndSortOpportunities sorts highest INR budget and shortest duration'
   );
   assert.ok(byHighest[0].budgetInr >= byHighest[1].budgetInr);
 
+  const byLowest = filterAndSortOpportunities(
+    SEED_OPPORTUNITIES,
+    '',
+    'All',
+    'lowest'
+  );
+  assert.ok(byLowest[0].budgetInr <= byLowest[1].budgetInr);
+  assert.equal(byLowest[0].id, 'opp-3');
+
   const byShortest = filterAndSortOpportunities(
     SEED_OPPORTUNITIES,
     '',
@@ -56,6 +65,75 @@ test('filterAndSortOpportunities sorts highest INR budget and shortest duration'
     'shortest'
   );
   assert.ok(byShortest[0].durationWeeks <= byShortest[1].durationWeeks);
+
+  const matchScores = {
+    'opp-3': 0.9123,
+    'opp-1': 0.41,
+    'opp-7': 0.77,
+  };
+  const byRelevance = filterAndSortOpportunities(
+    SEED_OPPORTUNITIES,
+    '',
+    'All',
+    'relevance',
+    'All',
+    { matchScores }
+  );
+  assert.equal(byRelevance[0].id, 'opp-3');
+  assert.equal(byRelevance[1].id, 'opp-7');
+  assert.equal(byRelevance[2].id, 'opp-1');
+
+  // Manual sort overrides SmartMatch ordering while scores exist
+  const manualOverride = filterAndSortOpportunities(
+    SEED_OPPORTUNITIES,
+    '',
+    'All',
+    'highest',
+    'All',
+    { matchScores }
+  );
+  assert.equal(manualOverride[0].id, 'opp-1');
+});
+
+test('filterAndSortOpportunities supports multi-word tokenized search across deliverables and combined budget/duration filters', () => {
+  const multiWord = filterAndSortOpportunities(
+    SEED_OPPORTUNITIES,
+    'React CSV',
+    'Coding',
+    'highest',
+    'Advanced'
+  );
+  assert.equal(multiWord.length, 1);
+  assert.equal(multiWord[0].id, 'opp-1');
+
+  const under15kShort = filterAndSortOpportunities(
+    SEED_OPPORTUNITIES,
+    '',
+    'All',
+    'highest',
+    'All',
+    { budgetRange: 'under-15k', maxDurationWeeks: '1-week' }
+  );
+  assert.ok(under15kShort.length >= 2);
+  assert.ok(
+    under15kShort.every((o) => o.budgetInr < 15000 && o.durationWeeks <= 1)
+  );
+
+  const midBudget = filterAndSortOpportunities(
+    SEED_OPPORTUNITIES,
+    '',
+    'All',
+    'highest',
+    'All',
+    { budgetRange: '15k-30k', maxDurationWeeks: 'up-to-2-weeks' }
+  );
+  assert.ok(midBudget.length >= 2);
+  assert.ok(
+    midBudget.every(
+      (o) =>
+        o.budgetInr >= 15000 && o.budgetInr <= 30000 && o.durationWeeks <= 2
+    )
+  );
 });
 
 test('toggleSavedId adds and removes opportunity IDs cleanly', () => {

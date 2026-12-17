@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Award, Check, MapPin, Plus, X } from 'lucide-react';
 import { UserProfile } from '../types/app';
 import { formatCurrency } from '../utils/workspaceLogic';
@@ -15,6 +15,12 @@ export function ProfilePage({ profile, onUpdateProfile }: ProfilePageProps) {
   const [newSkill, setNewSkill] = useState('');
   const [profileError, setProfileError] = useState('');
   const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    setDraft(profile);
+    setIsEditing(false);
+    setProfileError('');
+  }, [profile]);
 
   const handleToggleEdit = () => {
     if (isEditing) {

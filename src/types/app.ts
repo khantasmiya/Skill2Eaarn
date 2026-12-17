@@ -17,7 +17,30 @@ export type OpportunityCategory =
 
 export type SkillLevel = 'Beginner' | 'Intermediate' | 'Advanced';
 
-export type SortOption = 'highest' | 'newest' | 'shortest';
+export type SortOption =
+  | 'relevance'
+  | 'highest'
+  | 'lowest'
+  | 'newest'
+  | 'shortest';
+
+export type BudgetRangeFilter =
+  | 'all'
+  | 'under-15k'
+  | '15k-30k'
+  | 'above-30k';
+
+export type DurationFilter =
+  | 'all'
+  | '1-week'
+  | 'up-to-2-weeks'
+  | '3-plus-weeks';
+
+export interface ProposalRecord {
+  note: string;
+  submittedAt: string;
+  updatedAt?: string;
+}
 
 export interface Opportunity {
   id: string;

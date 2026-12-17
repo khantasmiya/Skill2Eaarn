@@ -1,15 +1,29 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import type { User } from 'firebase/auth';
+import { ArrowRight, CheckCircle2, Loader2 } from 'lucide-react';
 import { HERO_IMAGE_URL } from '../data/seedData';
 import { PageId } from '../types/app';
+import type { AuthMode } from '../services/authService';
 import { validateEmail } from '../utils/workspaceLogic';
 import { MediaFrame } from '../components/MediaFrame';
 
 interface LandingPageProps {
   onNavigate: (page: PageId) => void;
+  authUser: User | null;
+  authReady: boolean;
+  isLoggingOut: boolean;
+  onOpenAuth: (mode: AuthMode) => void;
+  onLogout: () => void;
 }
 
-export function LandingPage({ onNavigate }: LandingPageProps) {
+export function LandingPage({
+  onNavigate,
+  authUser,
+  authReady,
+  isLoggingOut,
+  onOpenAuth,
+  onLogout,
+}: LandingPageProps) {
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteError, setInviteError] = useState('');
   const [inviteSubmitted, setInviteSubmitted] = useState(false);
@@ -70,11 +84,48 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
             </a>
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
+            {authReady && authUser ? (
+              <>
+                <span className="hidden sm:inline text-xs text-zinc-400 truncate max-w-[170px]">
+                  {authUser.email}
+                </span>
+                <button
+                  type="button"
+                  disabled={isLoggingOut}
+                  onClick={onLogout}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-zinc-800 hover:border-zinc-700 text-xs sm:text-sm font-medium text-zinc-300 hover:text-white transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
+                >
+                  {isLoggingOut && (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                  )}
+                  <span>{isLoggingOut ? 'Logging out...' : 'Log Out'}</span>
+                </button>
+              </>
+            ) : (
+              authReady && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onOpenAuth('login')}
+                    className="px-3 py-2 rounded-lg border border-zinc-800 hover:border-zinc-700 text-xs sm:text-sm font-medium text-zinc-300 hover:text-white transition-colors whitespace-nowrap shrink-0"
+                  >
+                    Log In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenAuth('signup')}
+                    className="hidden sm:inline-flex px-3 py-2 rounded-lg border border-violet-500/40 bg-violet-600/15 hover:bg-violet-600/25 text-xs sm:text-sm font-medium text-violet-200 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    Sign Up
+                  </button>
+                </>
+              )
+            )}
             <button
               type="button"
               onClick={() => onNavigate('dashboard')}
-              className="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-violet-400"
+              className="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-violet-400"
             >
               Open Workspace
             </button>

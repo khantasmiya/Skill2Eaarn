@@ -1,12 +1,24 @@
-import React, { useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import type { User } from 'firebase/auth';
+import { CheckCircle2, Loader2 } from 'lucide-react';
 import { WorkspaceSettings } from '../types/app';
+import type { AuthMode } from '../services/authService';
 import { validateEmail } from '../utils/workspaceLogic';
+
+export type CloudSyncStatus = 'local' | 'loading' | 'ready' | 'saving' | 'error';
 
 interface SettingsPageProps {
   settings: WorkspaceSettings;
   onSaveSettings: (next: WorkspaceSettings) => void;
   onResetDemoData: () => void;
+  authUser: User | null;
+  authReady: boolean;
+  isLoggingOut: boolean;
+  onOpenAuth: (mode: AuthMode) => void;
+  onLogout: () => void;
+  cloudSyncStatus?: CloudSyncStatus;
+  cloudSyncError?: string;
+  onRetryCloudSync?: () => void;
 }
 
 type SettingsTab = 'account' | 'payouts' | 'notifications' | 'workspace';
@@ -15,11 +27,24 @@ export function SettingsPage({
   settings,
   onSaveSettings,
   onResetDemoData,
+  authUser,
+  authReady,
+  isLoggingOut,
+  onOpenAuth,
+  onLogout,
+  cloudSyncStatus = 'local',
+  cloudSyncError = '',
+  onRetryCloudSync,
 }: SettingsPageProps) {
   const [activeTab, setActiveTab] = useState<SettingsTab>('account');
   const [draft, setDraft] = useState<WorkspaceSettings>(settings);
   const [errorMsg, setErrorMsg] = useState('');
   const [savedBanner, setSavedBanner] = useState(false);
+
+  useEffect(() => {
+    setDraft(settings);
+    setErrorMsg('');
+  }, [settings]);
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,6 +111,86 @@ export function SettingsPage({
       >
         {activeTab === 'account' && (
           <div className="space-y-5">
+            <div className="p-4 rounded-lg bg-[#09090B] border border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <h2 className="font-display text-sm font-semibold text-zinc-100">
+                  Firebase Account Session
+                </h2>
+                {!authReady ? (
+                  <p className="text-xs text-zinc-400">
+                    Checking authentication status...
+                  </p>
+                ) : authUser ? (
+                  <>
+                    <p className="text-xs text-emerald-400">
+                      Signed in as {authUser.email}
+                      {authUser.displayName ? ` (${authUser.displayName})` : ''}
+                    </p>
+                    <p className="text-[11px] text-zinc-400">
+                      {cloudSyncStatus === 'loading' &&
+                        'Loading your Firestore cloud workspace...'}
+                      {cloudSyncStatus === 'saving' &&
+                        'Syncing workspace changes to Firestore...'}
+                      {cloudSyncStatus === 'ready' &&
+                        'Workspace synced to Cloud Firestore (users/{uid}/workspace/state).'}
+                      {cloudSyncStatus === 'error' &&
+                        (cloudSyncError || 'Cloud workspace sync failed.')}
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-xs text-zinc-400">
+                    Currently in signed-out demo mode (stored in browser localStorage).
+                    Sign in or create an account to sync your workspace to Firestore.
+                  </p>
+                )}
+              </div>
+              {authReady && (
+                <div className="flex items-center gap-2 shrink-0">
+                  {authUser ? (
+                    <>
+                      {cloudSyncStatus === 'error' && onRetryCloudSync && (
+                        <button
+                          type="button"
+                          onClick={onRetryCloudSync}
+                          className="px-3 py-2 rounded-lg border border-rose-500/40 text-xs font-medium text-rose-300 hover:bg-rose-500/10 transition-colors"
+                        >
+                          Retry Sync
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={isLoggingOut}
+                        onClick={onLogout}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-zinc-700 hover:border-zinc-600 text-xs font-medium text-zinc-200 hover:text-white transition-colors disabled:opacity-60"
+                      >
+                        {isLoggingOut && (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                        )}
+                        <span>{isLoggingOut ? 'Logging out...' : 'Log Out'}</span>
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => onOpenAuth('login')}
+                        className="px-3.5 py-2 rounded-lg border border-zinc-700 hover:border-zinc-600 text-xs font-medium text-zinc-200 hover:text-white transition-colors"
+                      >
+                        Log In
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenAuth('signup')}
+                        className="px-3.5 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-xs font-medium text-white transition-colors"
+                      >
+                        Sign Up
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+
             <div>
               <h2 className="font-display text-base font-semibold text-zinc-100">
                 Account Identity (Local Demo)
@@ -384,7 +489,9 @@ export function SettingsPage({
         {savedBanner && (
           <div className="px-3.5 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 inline-flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-            Settings saved locally.
+            {authUser
+              ? 'Preferences saved and syncing to Cloud Firestore.'
+              : 'Settings saved locally.'}
           </div>
         )}
 

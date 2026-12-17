@@ -12,6 +12,7 @@ interface SavedPageProps {
   onRemoveSaved: (id: string) => void;
   onApplyQuick: (id: string) => void;
   onNavigate: (page: PageId) => void;
+  isCloudSynced?: boolean;
 }
 
 export function SavedPage({
@@ -23,6 +24,7 @@ export function SavedPage({
   onRemoveSaved,
   onApplyQuick,
   onNavigate,
+  isCloudSynced = false,
 }: SavedPageProps) {
   const [statusFilter, setStatusFilter] = useState<
     'all' | 'pending' | 'applied'
@@ -42,8 +44,9 @@ export function SavedPage({
   return (
     <div className="space-y-6">
       <div className="px-4 py-2.5 rounded-lg border border-zinc-800/80 bg-[#111115] text-xs text-zinc-400">
-        Fictional demo bookmarks — saved opportunities, INR budgets, and notes
-        are stored locally in your browser.
+        {isCloudSynced
+          ? 'Fictional demo bookmarks — saved opportunities, INR budgets, and notes are synced to your Cloud Firestore workspace (no real client submissions).'
+          : 'Fictional demo bookmarks — saved opportunities, INR budgets, and notes are stored locally in your browser.'}
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

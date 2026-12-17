@@ -1,4 +1,6 @@
 import {
+  BudgetRangeFilter,
+  DurationFilter,
   LearningTrack,
   Opportunity,
   OpportunityCategory,
@@ -6,14 +8,29 @@ import {
   SortOption,
 } from '../types/app';
 
+export interface OpportunityFilterOptions {
+  budgetRange?: BudgetRangeFilter;
+  maxDurationWeeks?: DurationFilter;
+  matchScores?: Record<string, number>;
+  matchRanks?: Record<string, number>;
+}
+
 export function filterAndSortOpportunities(
   opportunities: Opportunity[],
   query: string,
   category: OpportunityCategory | 'All',
   sortBy: SortOption,
-  skillLevel: SkillLevel | 'All' = 'All'
+  skillLevel: SkillLevel | 'All' = 'All',
+  options: OpportunityFilterOptions = {}
 ): Opportunity[] {
   const normalizedQuery = query.trim().toLowerCase();
+  const tokens = normalizedQuery
+    ? normalizedQuery.split(/\s+/).filter(Boolean)
+    : [];
+  const budgetRange = options.budgetRange ?? 'all';
+  const durationFilter = options.maxDurationWeeks ?? 'all';
+  const matchScores = options.matchScores;
+  const matchRanks = options.matchRanks;
 
   const filtered = opportunities.filter((item) => {
     const matchesCategory = category === 'All' || item.category === category;
@@ -25,7 +42,28 @@ export function filterAndSortOpportunities(
     if (!matchesLevel) {
       return false;
     }
-    if (!normalizedQuery) {
+    if (budgetRange === 'under-15k' && item.budgetInr >= 15000) {
+      return false;
+    }
+    if (
+      budgetRange === '15k-30k' &&
+      (item.budgetInr < 15000 || item.budgetInr > 30000)
+    ) {
+      return false;
+    }
+    if (budgetRange === 'above-30k' && item.budgetInr <= 30000) {
+      return false;
+    }
+    if (durationFilter === '1-week' && item.durationWeeks > 1) {
+      return false;
+    }
+    if (durationFilter === 'up-to-2-weeks' && item.durationWeeks > 2) {
+      return false;
+    }
+    if (durationFilter === '3-plus-weeks' && item.durationWeeks < 3) {
+      return false;
+    }
+    if (tokens.length === 0) {
       return true;
     }
     const searchable = [
@@ -36,20 +74,43 @@ export function filterAndSortOpportunities(
       item.skillLevel,
       item.location,
       ...item.requiredSkills,
+      ...item.deliverables,
     ]
       .join(' ')
       .toLowerCase();
-    return searchable.includes(normalizedQuery);
+    return tokens.every((token) => searchable.includes(token));
   });
 
   return [...filtered].sort((a, b) => {
+    if (sortBy === 'relevance' && matchScores) {
+      const scoreDiff = (matchScores[b.id] ?? -2) - (matchScores[a.id] ?? -2);
+      if (scoreDiff !== 0) {
+        return scoreDiff;
+      }
+      if (matchRanks) {
+        const rankDiff =
+          (matchRanks[a.id] ?? Number.MAX_SAFE_INTEGER) -
+          (matchRanks[b.id] ?? Number.MAX_SAFE_INTEGER);
+        if (rankDiff !== 0) {
+          return rankDiff;
+        }
+      }
+    }
     if (sortBy === 'highest') {
-      return b.budgetInr - a.budgetInr;
+      const diff = b.budgetInr - a.budgetInr;
+      if (diff !== 0) return diff;
+    }
+    if (sortBy === 'lowest') {
+      const diff = a.budgetInr - b.budgetInr;
+      if (diff !== 0) return diff;
     }
     if (sortBy === 'shortest') {
-      return a.durationWeeks - b.durationWeeks;
+      const diff = a.durationWeeks - b.durationWeeks;
+      if (diff !== 0) return diff;
     }
-    return a.postedDaysAgo - b.postedDaysAgo;
+    const ageDiff = a.postedDaysAgo - b.postedDaysAgo;
+    if (ageDiff !== 0) return ageDiff;
+    return a.id.localeCompare(b.id);
   });
 }
 

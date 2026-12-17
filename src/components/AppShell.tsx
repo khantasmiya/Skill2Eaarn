@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import type { User } from 'firebase/auth';
 import {
   Bookmark,
   Briefcase,
@@ -7,12 +8,16 @@ import {
   GraduationCap,
   Home,
   LayoutDashboard,
+  Loader2,
+  LogIn,
+  LogOut,
   Menu,
   Settings as SettingsIcon,
-  User,
+  User as UserIcon,
   X,
 } from 'lucide-react';
 import { PageId, UserProfile } from '../types/app';
+import type { AuthMode } from '../services/authService';
 import { MediaFrame } from './MediaFrame';
 
 interface AppShellProps {
@@ -25,6 +30,15 @@ interface AppShellProps {
     label: string;
     onClick: () => void;
   };
+  authUser: User | null;
+  authReady: boolean;
+  isLoggingOut: boolean;
+  authError: string;
+  onOpenAuth: (mode: AuthMode) => void;
+  onLogout: () => void;
+  cloudSyncStatus?: 'local' | 'loading' | 'ready' | 'saving' | 'error';
+  cloudSyncError?: string;
+  onRetryCloudSync?: () => void;
   children: React.ReactNode;
 }
 
@@ -42,6 +56,15 @@ export function AppShell({
   profile,
   pageTitle,
   primaryAction,
+  authUser,
+  authReady,
+  isLoggingOut,
+  authError,
+  onOpenAuth,
+  onLogout,
+  cloudSyncStatus = 'local',
+  cloudSyncError = '',
+  onRetryCloudSync,
   children,
 }: AppShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -51,7 +74,7 @@ export function AppShell({
     { id: 'discover', label: 'Discover Opportunities', icon: Compass },
     { id: 'studio', label: 'Learning Studio', icon: GraduationCap },
     { id: 'portfolio', label: 'Portfolio', icon: FolderGit2 },
-    { id: 'profile', label: 'My Profile', icon: User },
+    { id: 'profile', label: 'My Profile', icon: UserIcon },
     {
       id: 'saved',
       label: 'Saved Opportunities',
@@ -139,6 +162,87 @@ export function AppShell({
           <Home className="w-3.5 h-3.5 shrink-0 text-zinc-500" />
           <span>Landing Page</span>
         </button>
+
+        <div className="p-2.5 rounded-lg bg-[#14141A] border border-zinc-800/80 space-y-2">
+          {!authReady ? (
+            <div className="flex items-center gap-2 text-xs text-zinc-400">
+              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
+              <span>Checking session...</span>
+            </div>
+          ) : authUser ? (
+            <>
+              <div className="min-w-0">
+                <div className="text-[11px] font-medium text-emerald-400">
+                  Signed In (Firebase)
+                </div>
+                <div className="text-xs text-zinc-300 truncate">
+                  {authUser.email}
+                </div>
+                <div className="text-[11px] text-zinc-400 mt-0.5 flex items-center justify-between gap-2">
+                  <span className="truncate">
+                    {cloudSyncStatus === 'loading' && 'Loading cloud workspace...'}
+                    {cloudSyncStatus === 'saving' && 'Syncing to cloud...'}
+                    {cloudSyncStatus === 'ready' && 'Cloud workspace synced'}
+                    {cloudSyncStatus === 'error' && 'Cloud sync error'}
+                  </span>
+                  {cloudSyncStatus === 'error' && onRetryCloudSync && (
+                    <button
+                      type="button"
+                      onClick={onRetryCloudSync}
+                      className="text-rose-300 hover:text-rose-200 underline shrink-0"
+                    >
+                      Retry
+                    </button>
+                  )}
+                </div>
+                {cloudSyncStatus === 'error' && cloudSyncError && (
+                  <p className="text-[11px] text-rose-400 leading-snug mt-0.5">
+                    {cloudSyncError}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                disabled={isLoggingOut}
+                onClick={onLogout}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md border border-zinc-800 hover:border-zinc-700 text-xs font-medium text-zinc-300 hover:text-white transition-colors disabled:opacity-60"
+              >
+                {isLoggingOut ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+                <span>{isLoggingOut ? 'Logging out...' : 'Log Out'}</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="text-[11px] text-zinc-400">
+                Demo Mode (Signed Out)
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('login')}
+                  className="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md border border-zinc-800 hover:border-zinc-700 text-xs font-medium text-zinc-200 hover:text-white transition-colors"
+                >
+                  <LogIn className="w-3 h-3" aria-hidden="true" />
+                  <span>Log In</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('signup')}
+                  className="px-2 py-1.5 rounded-md bg-violet-600 hover:bg-violet-500 text-xs font-medium text-white transition-colors"
+                >
+                  Sign Up
+                </button>
+              </div>
+            </>
+          )}
+          {authError && (
+            <p className="text-[11px] text-rose-400 leading-snug">{authError}</p>
+          )}
+        </div>
 
         <button
           type="button"
